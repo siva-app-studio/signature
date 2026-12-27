@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Theme</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./kit.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="k" style="width: 1280px; min-height: 1260px; background: var(--card); padding: 56px; display: flex; flex-direction: column; gap: 40px">
+<h1 style="font-size: 44px; line-height: 52px; font-weight: 700; letter-spacing: -0.8px">IFF theme</h1>
+<section style="display: grid; grid-template-columns: 1.500fr 1fr; gap: 40px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 14px"><h2 style="font-size: 22px; line-height: 28px">Taken from iff.com</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; font-size: 15px; line-height: 20px">
+<div><div class="leaf" style="height: 96px; background: #0075CF"></div><p style="font-weight: 600; margin-top: 8px">IFF blue</p><p style="color: var(--ink2)">#0075CF</p></div>
+<div><div class="leaf" style="height: 96px; background: #00416B"></div><p style="font-weight: 600; margin-top: 8px">Navy</p><p style="color: var(--ink2)">#00416B</p></div>
+<div><div class="leaf" style="height: 96px; background: #003C61"></div><p style="font-weight: 600; margin-top: 8px">Deep navy</p><p style="color: var(--ink2)">#003C61</p></div>
+<div><div class="leaf" style="height: 96px; background: #E4F1FA"></div><p style="font-weight: 600; margin-top: 8px">Pale blue</p><p style="color: var(--ink2)">#E4F1FA</p></div>
+</div>
+<p style="font-size: 17px; line-height: 24px">The leaf corner, round at top left and bottom right, marks the IFF card. The tab bar is a capsule that follows the curve of the iPhone screen, and everything else keeps standard iOS shapes.</p></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><h2 style="font-size: 22px; line-height: 28px">Logo</h2>
+<div data-picture-slot="contain" style="width: 100%; height: 160px; background: #E4F1FA; color: #00416B; border-radius: 30px 4px 30px 4px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600">Official IFF logo</div></div>
+</section>
+<section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div data-theme="{{t.key}}" style="background: var(--bg); color: var(--ink); border-radius: 26px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="font-size: 22px; line-height: 28px">{{t.name}}</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 12px">
+<sc-for list="{{t.colors}}" as="c" hint-placeholder-count="12">
+<div><div style="height: 52px; border-radius: 14px; background: {{c.hex}}; border: 1px solid var(--line)"></div><p style="font-size: 14px; line-height: 19px; font-weight: 600; margin-top: 6px">{{c.name}}</p><p style="font-size: 13px; line-height: 18px; color: var(--ink2)">{{c.hex}}</p></div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</section>
+<section style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 56px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="font-size: 22px; line-height: 28px">Type: SF Pro, all sizes follow Dynamic Type</h2>
+<div style="display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: baseline">
+<span style="font-size: 44px; line-height: 52px; font-weight: 700; letter-spacing: -0.8px">₹48,620</span><span style="font-size: 15px; color: var(--ink2)">Amount, 44 bold</span>
+<span style="font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.4px">Approvals</span><span style="font-size: 15px; color: var(--ink2)">Large title, 34 bold</span>
+<span style="font-size: 24px; line-height: 30px; font-weight: 700">Approve this report?</span><span style="font-size: 15px; color: var(--ink2)">Sheet title, 24 bold</span>
+<span style="font-size: 17px; line-height: 22px; font-weight: 600">Mumbai client visit</span><span style="font-size: 15px; color: var(--ink2)">Headline, 17 semibold</span>
+<span style="font-size: 16px; line-height: 23px">No downtime expected</span><span style="font-size: 15px; color: var(--ink2)">Callout, 16 regular</span>
+<span style="font-size: 15px; line-height: 20px; color: var(--ink2)">Priya Raman</span><span style="font-size: 15px; color: var(--ink2)">Subheadline, 15 regular</span>
+<span style="font-size: 13px; line-height: 18px; font-weight: 600">1 item over limit</span><span style="font-size: 15px; color: var(--ink2)">Footnote, 13 semibold</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="font-size: 22px; line-height: 28px">Shape and spacing</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 14px; line-height: 19px">
+<div><div style="height: 72px; background: var(--fill); border-radius: 12px"></div><p style="margin-top: 6px">Icon tile, 12</p></div>
+<div><div style="height: 72px; background: var(--fill); border-radius: 26px"></div><p style="margin-top: 6px">Card, 26</p></div>
+<div><div style="height: 72px; background: var(--fill); border-radius: 36px"></div><p style="margin-top: 6px">Button, capsule</p></div>
+<div><div style="height: 72px; background: var(--fill); border-radius: 38px 38px 0 0"></div><p style="margin-top: 6px">Sheet, 38</p></div>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 16px; font-size: 14px; line-height: 19px; margin-top: 8px">
+<div><div style="width: 8px; height: 32px; background: var(--tint)"></div>8</div><div><div style="width: 12px; height: 32px; background: var(--tint)"></div>12</div><div><div style="width: 16px; height: 32px; background: var(--tint)"></div>16</div><div><div style="width: 20px; height: 32px; background: var(--tint)"></div>20</div><div><div style="width: 44px; height: 32px; background: var(--tint)"></div>44, smallest touch target</div>
+</div>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1260}}'>
+class Component extends DCLogic {
+renderVals() {
+const names = ['Background', 'Card', 'Text', 'Secondary text', 'Divider', 'Fill', 'Tint, approve', 'Expense', 'Change', 'Request', 'Warning', 'Reject'];
+const mk = (hex) => hex.split(' ').map((h, n) => ({ hex: h, name: names[n] }));
+return { themes: [
+{ key: 'light', name: 'Light', colors: mk('#F0F5F9 #FFFFFF #00263F #4A6072 #DAE4EC #E1EAF1 #0075CF #A84300 #0063B0 #8C2F88 #8F4D00 #C4262E') },
+{ key: 'dark', name: 'Dark', colors: mk('#000000 #14212B #F2F7FB #A3B5C3 #263846 #22323F #4BA6EF #FFA868 #6CB8F5 #E8A3E2 #FFC368 #FF938C') }
+] };
+}
+}
+</script>
+</body>
+</html>

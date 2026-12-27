@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delegate</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./kit.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="k" data-theme="{{theme}}" style="position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--bg); color: var(--ink)">
+<div class="scroll">
+<header style="padding: 72px 20px 16px">
+<h1 style="font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.4px; color: var(--ink)">Delegate</h1>
+<p style="font-size: 17px; line-height: 24px; color: var(--ink2)">Let someone approve while you are away</p>
+</header>
+<main style="padding: 0 16px 120px; display: flex; flex-direction: column; gap: 20px">
+<section class="card" style="padding: 4px 16px">
+<div style="display: flex; align-items: center; justify-content: space-between; min-height: 60px"><span id="aw" style="font-size: 17px; font-weight: 600">I am away</span><button role="switch" aria-checked="{{on}}" aria-labelledby="aw" onClick="{{flip}}" style="width: 64px; height: 44px; display: flex; align-items: center"><span class="track" style="width: 64px; height: 30px; border-radius: 15px; padding: 2px; display: flex; background: {{track}}"><span class="thumb" style="transform: translateX({{side}}); width: 38px; height: 26px; border-radius: 13px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3)"></span></span></button></div>
+<div style="display: flex; justify-content: space-between; padding: 13px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 22px"><span>From</span><span style="background: var(--fill); border-radius: 17px; padding: 6px 14px; margin: -6px 0">Wed 30 Dec</span></div>
+<div style="display: flex; justify-content: space-between; padding: 13px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 22px"><span>Until</span><span style="background: var(--fill); border-radius: 17px; padding: 6px 14px; margin: -6px 0">Mon 4 Jan</span></div>
+</section>
+<section><h2 class="sec">Who approves for you</h2><div class="card" style="padding: 0 16px">
+<sc-for list="{{people}}" as="p" hint-placeholder-count="3">
+<div style="--c: {{p.c}}; display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: {{p.rule}}">
+<span class="tile" style="width: 40px; height: 40px; border-radius: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{p.icon}}"/></svg></span>
+<div style="flex: 1"><p style="font-size: 17px; line-height: 22px; font-weight: 600">{{p.kind}}</p><p style="font-size: 15px; line-height: 20px; color: var(--ink2)">{{p.limit}}</p></div>
+<p style="font-size: 16px; line-height: 22px">{{p.who}}</p>
+</div>
+</sc-for>
+</div></section>
+<p role="status" style="font-size: 15px; line-height: 21px; color: var(--ink2); padding: 0 16px">{{note}}</p>
+</main>
+</div>
+<div class="edge"></div>
+<div class="edge-t" style="height: 64px"></div>
+<sc-if value="{{ownBar}}" hint-placeholder-val="{{true}}"><div style="position: absolute; left: 0; bottom: 0; width: 390px"><dc-import name="TabBar" active="delegate" on-search="{{openSearch}}" hint-size="390px,84px"></dc-import></div></sc-if>
+<sc-if value="{{searching}}" hint-placeholder-val="{{false}}"><div style="position: absolute; inset: 0; z-index: 5"><dc-import name="Search" tab="delegate" theme="{{theme}}" on-close="{{closeSearch}}" hint-size="390px,844px"></dc-import></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { on: true, searching: false };
+renderVals() {
+const on = this.state.on;
+return { ownBar: !this.props.bare, theme: this.props.theme ?? 'light', searching: this.state.searching, openSearch: () => this.setState({ searching: true }), closeSearch: () => this.setState({ searching: false }), on, flip: () => this.setState({ on: !on }), side: on ? '22px' : '0px', track: on ? 'var(--tint)' : 'var(--ink2)',
+note: on ? 'New approvals go to these people from 30 December. You still see every decision in Activity.' : 'Delegation is off. All approvals come to you.',
+people: [
+['Expenses', 'Up to ₹50,000', 'Rohan Mehta', 'var(--exp)', 'M6 3.500h12v17l-3-2-3 2-3-2-3 2zM9 8.500h6M9 12.500h6'],
+['Changes', 'Low and moderate risk', 'Hana Kim', 'var(--chg)', 'M4 9h14l-3.500-3.500M20 15H6l3.500 3.500'],
+['Requests', 'Up to ₹1,00,000', 'Rohan Mehta', 'var(--req)', 'M12 3.500l8 4.200v8.600l-8 4.200-8-4.200V7.700zM4.300 7.900l7.700 4 7.700-4M12 12v8.300']
+].map(([kind, limit, who, c, icon], n) => ({ kind, limit, who, c, icon, rule: n ? '1px solid var(--line)' : 'none' })) };
+}
+}
+</script>
+</body>
+</html>

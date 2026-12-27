@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tab bar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./kit.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<nav class="k" aria-label="Main" style="width: 390px; height: 84px; padding: 4px 16px 16px; display: flex; gap: 8px; box-sizing: border-box">
+<div class="glass-n" style="position: relative; flex: 1; height: 64px; border-radius: 32px; padding: 4px; display: flex; box-sizing: border-box">
+<span class="cap" aria-hidden="true" style="position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 28px; background: #0075CF; transform: translateX({{at}})"></span>
+<a href="Main.dc.html" aria-label="Inbox, 6 waiting" style="position: relative; flex: 1; border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: #fff; background: none" aria-current="{{c1}}" onPointerDown="{{p1}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 13l3-8h10l3 8"/><path fill="{{f1}}" d="M4 13h5l1 2.500h4l1-2.500h5v6H4z"/></svg>Inbox<span aria-hidden="true" class="num" style="position: absolute; top: 4px; left: 50%; margin-left: 7px; min-width: 18px; height: 18px; border-radius: 9px; background: #C4262E; box-shadow: 0 0 0 1.5px #fff; color: #fff; font-size: 12px; line-height: 18px; text-align: center">6</span></a>
+<a href="Activity.dc.html" style="position: relative; flex: 1; border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: #fff; background: none" aria-current="{{c2}}" onPointerDown="{{p2}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="{{f2}}"/><path stroke="{{hands}}" d="M12 7.500V12l3 2"/></svg>Activity</a>
+<a href="Delegate.dc.html" style="position: relative; flex: 1; border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: #fff; background: none" aria-current="{{c3}}" onPointerDown="{{p3}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8.500" r="3.500" fill="{{f3}}"/><path fill="{{f3}}" d="{{body}}"/><path d="M15 17.500h6M18.500 15l2.500 2.500-2.500 2.500"/></svg>Delegate</a>
+</div>
+<button class="glass-n" aria-label="Search approvals" onClick="{{search}}" style="width: 64px; height: 64px; flex: none; border-radius: 32px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["inbox","activity","delegate"],"default":"inbox"},"$preview":{"width":390,"height":84}}'>
+class Component extends DCLogic {
+state = { touch: null };
+renderVals() {
+const a = this.props.active ?? 'inbox';
+const c = (k) => a === k ? 'page' : 'false';
+const p = (k) => () => { this.setState({ touch: k }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ touch: null }), 900); };
+const f = (k) => a === k ? 'currentColor' : 'none';
+return { at: ['inbox', 'activity', 'delegate'].indexOf(this.state.touch ?? a) * 100 + '%',
+c1: c('inbox'), c2: c('activity'), c3: c('delegate'), p1: p('inbox'), p2: p('activity'), p3: p('delegate'), f1: f('inbox'), f2: f('activity'), f3: f('delegate'),
+search: () => { if (this.props.onSearch) this.props.onSearch(); },
+hands: a === 'activity' ? '#0075CF' : 'currentColor',
+body: 'M3 19c0-3.500 2.500-5.500 6-5.500 1.500 0 2.800.4 3.800 1.100' + (a === 'delegate' ? 'V19z' : '') };
+}
+}
+</script>
+</body>
+</html>

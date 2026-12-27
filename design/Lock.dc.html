@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lock Screen notification</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./kit.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="k" style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #00416B; color: #fff">
+<div aria-hidden="true" style="position: absolute; left: 0; top: 254px; width: 195px; height: 195px; background: #0075CF; border-radius: 195px 0 0 0"></div>
+<div aria-hidden="true" style="position: absolute; left: 195px; top: 254px; width: 195px; height: 195px; background: #0B5F9C; border-radius: 0 0 195px 0"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 449px; width: 195px; height: 195px; background: #0B5F9C; border-radius: 0 195px 0 0"></div>
+<div aria-hidden="true" style="position: absolute; left: 195px; top: 449px; width: 195px; height: 195px; background: #0075CF; border-radius: 0 0 0 195px"></div>
+<div style="position: absolute; top: 76px; left: 0; right: 0; text-align: center"><p style="font-size: 22px; line-height: 28px; font-weight: 600">Monday 28 December</p><p class="num" style="font-size: 100px; line-height: 108px; font-weight: 600; letter-spacing: -3px">9:41</p></div>
+<section class="glass-s" data-theme="light" aria-label="Notification" style="position: absolute; left: 12px; right: 12px; bottom: 120px; border-radius: 32px; padding: 16px; color: var(--ink); display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; gap: 12px"><span class="leaf" style="width: 44px; height: 44px; flex: none; background: #0075CF; color: #fff; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.500l3.500 3.500L13 4.500"/></svg></span>
+<div style="flex: 1"><div style="display: flex; justify-content: space-between; align-items: baseline"><p style="font-size: 17px; line-height: 22px; font-weight: 600">Laptop kit for new joiner</p><p style="font-size: 14px; line-height: 20px; color: var(--ink2)">now</p></div><p style="font-size: 16px; line-height: 22px">Meera Nair needs your approval for ₹2,19,400 by Thursday.</p></div></div>
+<div style="display: flex; gap: 8px"><a href="Request.dc.html" style="flex: 1; height: 48px; border-radius: 24px; background: var(--fill); display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600">View</a><a href="ApproveStep.dc.html" style="flex: 1; height: 48px; border-radius: 24px; background: var(--tint); color: var(--on-tint); display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600">Approve</a></div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

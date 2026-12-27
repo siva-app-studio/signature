@@ -1,0 +1,32 @@
+/* IFF theme. #0075CF, #00416B, #003C61 and #E4F1FA were read from iff.com; the rest are tuned for contrast.
+   Check them against the official brand guidelines before release. */
+:root {
+  color-scheme: light dark;
+  --iff-blue: #0075cf; --iff-navy: #00416b; --iff-mid: #0b5f9c;
+  --bg: #f0f5f9; --card: #ffffff; --ink: #00263f; --ink-2: #4a6072; --line: #dae4ec; --fill: #e1eaf1;
+  --tint: #0075cf; --tint-text: #0063b0; --on-tint: #ffffff;
+  --expense: #a84300; --change: #0063b0; --request: #8c2f88; --ok: #1b7337; --danger: #c4262e; --warn: #8f4d00;
+  --glass: rgba(255, 255, 255, 0.64); --glass-edge: rgba(255, 255, 255, 0.95); --glass-low: rgba(0, 38, 63, 0.1);
+  --glass-shadow: 0 10px 30px rgba(0, 38, 63, 0.16), 0 1px 3px rgba(0, 38, 63, 0.1);
+  --sheet: rgba(243, 248, 251, 0.92);
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1); --push: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --ion-font-family: -apple-system, "SF Pro Text", "SF Pro Display", Inter, "Segoe UI", sans-serif;
+  --ion-background-color: var(--bg); --ion-text-color: var(--ink);
+  --ion-color-primary: var(--tint); --ion-color-primary-contrast: var(--on-tint);
+  --ion-item-background: var(--card); --ion-toolbar-background: transparent; --ion-toolbar-color: var(--ink);
+  --ion-backdrop-color: #001829;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000; --card: #14212b; --ink: #f2f7fb; --ink-2: #a3b5c3; --line: #263846; --fill: #22323f;
+    --tint: #4ba6ef; --tint-text: #6cb8f5; --on-tint: #00233d;
+    --expense: #ffa868; --change: #6cb8f5; --request: #e8a3e2; --ok: #74d48f; --danger: #ff938c; --warn: #ffc368;
+    --glass: rgba(34, 50, 63, 0.66); --glass-edge: rgba(255, 255, 255, 0.32); --glass-low: rgba(255, 255, 255, 0.08);
+    --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+    --sheet: rgba(20, 32, 42, 0.94);
+  }
+}
+.tone-tint { --c: var(--tint-text); } .tone-quiet { --c: var(--ink-2); }
+.tone-expense { --c: var(--expense); } .tone-change { --c: var(--change); } .tone-request { --c: var(--request); }
+.tone-ok { --c: var(--ok); } .tone-warn { --c: var(--warn); } .tone-danger { --c: var(--danger); }

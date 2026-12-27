@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion and haptics</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./kit.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="k" style="width: 1280px; min-height: 1240px; background: var(--card); padding: 56px; display: flex; flex-direction: column; gap: 32px">
+<div><h1 style="font-size: 44px; line-height: 52px; font-weight: 700; letter-spacing: -0.8px">Motion and haptics</h1><p style="font-size: 20px; line-height: 28px; color: var(--ink2)">Movement follows the finger and settles with a spring. Haptics confirm a decision, never decorate it.</p></div>
+<div>
+<div style="display: grid; grid-template-columns: 1fr 1.700fr 1.500fr 1.300fr; gap: 24px; padding-bottom: 10px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink2)"><span>Action</span><span>What moves</span><span>SwiftUI</span><span>Haptic</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+<div style="display: grid; grid-template-columns: 1fr 1.700fr 1.500fr 1.300fr; gap: 24px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 24px"><span style="font-weight: 600">{{r.act}}</span><span>{{r.move}}</span><span style="font-size: 15px; color: var(--ink2); font-family: ui-monospace, 'SF Mono', Menlo, monospace">{{r.code}}</span><span style="font-size: 15px; color: var(--ink2); font-family: ui-monospace, 'SF Mono', Menlo, monospace">{{r.tap}}</span></div>
+</sc-for>
+</div>
+<p style="font-size: 17px; line-height: 24px">With Reduce Motion on, screens change without movement and the haptics stay.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() {
+return { rows: [
+['Press a button', 'Shrinks, then springs back', '.buttonStyle(.glass)', 'None'],
+['Switch tab', 'Capsule slides, the screen swaps at once', '.symbolEffect(.bounce)', '.selection'],
+['Open search', 'Search button widens into the bar', 'Tab(role: .search)', 'None'],
+['Launch the app', 'The mark draws, fills, then opens into the inbox', '.trim(from:to:)', 'None'],
+['Pull to refresh', 'The mark follows the finger, then runs until loaded', '.refreshable', '.impact(weight: .light)'],
+['Open an approval', 'Slides in over the inbox, which moves back 30%', 'NavigationStack', 'None'],
+['Go back', 'The same move reversed, or swipe from anywhere', 'NavigationStack', 'None'],
+['Next or previous', 'Screens move up or down, buttons hold still', '.transition(.push(from: .bottom))', 'None'],
+['Swipe a row', 'Follows the finger, full swipe approves', '.swipeActions', '.impact(weight: .medium)'],
+['Open a sheet', 'Springs up, drag down to close', '.sheet', 'None'],
+['Approve', 'Face ID pulses, then the tick draws', '.symbolEffect(.drawOn)', '.success'],
+['Send back or reject', 'Result icon pops in', '.transition(.scale)', '.warning'],
+['Clear a row', 'Row collapses, toast rises', 'withAnimation(.smooth)', 'None'],
+['Turn on away', 'Thumb swells and slides', 'Toggle', 'Built in']
+].map(([act, move, code, tap]) => ({ act, move, code, tap })) };
+}
+}
+</script>
+</body>
+</html>

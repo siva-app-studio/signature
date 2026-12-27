@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Change request</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./kit.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="k" data-theme="{{theme}}" style="--c: var(--chg); position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--bg); color: var(--ink)">
+<div class="scroll push">
+<main style="padding: 116px 16px 120px; display: flex; flex-direction: column; gap: 16px">
+<header class="brand" style="padding: 18px 20px 20px">
+<p class="num" style="font-size: 15px; line-height: 20px; font-weight: 600">ServiceNow change CHG0041872</p>
+<h1 style="font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.4px; margin: 4px 0 6px">Renew payment gateway certificates</h1>
+<p style="font-size: 16px; line-height: 22px; margin-top: 2px">Daniel Okafor, Platform operations</p>
+</header>
+<section class="card" style="padding: 16px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="font-size: 17px; line-height: 22px">Moderate risk</h2><p style="font-size: 15px; line-height: 20px; color: var(--ink2)">Level 2 of 4</p></div>
+<div role="img" aria-label="Risk level 2 of 4" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 10px 0 12px"><span style="height: 8px; border-radius: 4px; background: var(--tint)"></span><span style="height: 8px; border-radius: 4px; background: var(--tint)"></span><span style="height: 8px; border-radius: 4px; background: var(--fill)"></span><span style="height: 8px; border-radius: 4px; background: var(--fill)"></span></div>
+<p style="font-size: 16px; line-height: 22px">Affects Checkout and Payments. No downtime expected.</p>
+</section>
+<section class="card" style="padding: 16px">
+<h2 style="font-size: 17px; line-height: 22px">Sat 9 Jan, 22:00 to 23:30</h2>
+<span class="pill" style="--c: var(--warn); margin-top: 8px"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v6M8 12.500v.1"/></svg>Overlaps another change by 30 min</span>
+<div style="position: relative; height: 116px; margin-top: 12px">
+<div style="position: absolute; left: 50%; width: 12.5%; top: 0; bottom: 22px; background: color-mix(in srgb, var(--warn) 22%, transparent); border-radius: 6px"></div>
+<div style="position: absolute; left: 50%; width: 37.5%; top: 8px; height: 34px; border-radius: 10px; background: var(--tint); color: var(--on-tint); font-size: 14px; font-weight: 600; display: flex; align-items: center; padding: 0 10px">This change</div>
+<div style="position: absolute; left: 25%; width: 37.5%; top: 50px; height: 34px; border-radius: 10px; border: 1.5px solid var(--ink2); font-size: 14px; font-weight: 600; display: flex; align-items: center; padding: 0 10px; white-space: nowrap">Database patch</div>
+<div class="num" style="position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); font-size: 13px; line-height: 18px; color: var(--ink2)"><span>20:00</span><span>21:00</span><span>22:00</span><span>23:00</span></div>
+</div>
+</section>
+<section class="card" style="padding: 4px 16px">
+<sc-for list="{{plans}}" as="p" hint-placeholder-count="3">
+<div style="border-top: {{p.rule}}">
+<button aria-expanded="{{p.open}}" onClick="{{p.toggle}}" style="width: 100%; min-height: 48px; display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 600"><span>{{p.name}}</span><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--ink2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{p.icon}}"/></svg></button>
+<sc-if value="{{p.open}}" hint-placeholder-val="{{false}}"><p class="drop" style="font-size: 16px; line-height: 23px; padding-bottom: 14px; color: var(--ink2)">{{p.text}}</p></sc-if>
+</div>
+</sc-for>
+</section>
+<dc-import name="Chain" steps="{{steps}}" hint-size="358px,230px"></dc-import>
+</main>
+</div>
+<div class="edge"></div>
+<div class="edge-t"></div>
+<nav class="nav" aria-label="Approval">
+<a class="glass" href="Main.dc.html" aria-label="Back to inbox" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 5l-7 7 7 7"/></svg></a>
+<div class="glass" style="height: 44px; border-radius: 22px; padding: 0 4px; display: flex"><a href="Expense.dc.html" aria-label="Previous approval" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14.500l7-7 7 7"/></svg></a><a href="Request.dc.html" aria-label="Next approval" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9.500l7 7 7-7"/></svg></a></div>
+</nav>
+<div class="bar" style="position: absolute; left: 20px; right: 20px; bottom: 24px; display: flex; gap: 10px">
+<button class="glass" onClick="{{back}}" style="flex: 1; height: 56px; border-radius: 28px; text-align: center; font-size: 17px; font-weight: 600">Send back</button>
+<button class="glass-t" onClick="{{approve}}" style="flex: 1.500; height: 56px; border-radius: 28px; text-align: center; font-size: 17px; font-weight: 600">Approve</button>
+</div>
+<sc-if value="{{sheet}}" hint-placeholder-val="{{false}}"><div style="position: absolute; inset: 0; z-index: 5"><dc-import name="ActionSheet" mode="{{sheet}}" kind="change" who="Daniel" what="Certificate renewal on Sat 9 Jan, 22:00" after="Change board" reasons="{{reasons}}" next-href="Request.dc.html" on-close="{{close}}" hint-size="390px,844px"></dc-import></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"sheet":{"editor":"enum","options":["none","approve","back","done"],"default":"none"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { sheet: null, open: -1 };
+componentDidUpdate(p) { if (p && p.visit !== this.props.visit) this.setState({ sheet: null }); }
+renderVals() {
+const s = this.state.sheet ?? this.props.sheet ?? 'none';
+return {
+theme: this.props.theme ?? 'light', sheet: s === 'none' ? '' : s,
+approve: () => this.setState({ sheet: 'approve' }), back: () => this.setState({ sheet: 'back' }), close: () => this.setState({ sheet: 'none' }),
+reasons: ['Schedule conflict', 'Backout plan needs work', 'Testing not complete', 'Something else'],
+steps: [['Hana Kim, service owner', 'Approved on 24 Dec', 'done'], ['You', 'Due today', 'now'], ['Change board', 'Meets Thu 7 Jan', 'next']],
+plans: [
+['Rollout plan', 'Install the new certificate on the standby node, switch traffic over, then update the primary node.'],
+['Backout plan', 'Switch traffic back to the node that still holds the current certificate. Takes about 5 minutes.'],
+['Test results', 'Passed in staging on 23 Dec. Test payments cleared on all card types.']
+].map(([name, text], n) => ({ name, text, open: this.state.open === n, rule: n ? '1px solid var(--line)' : 'none', icon: this.state.open === n ? 'M3.500 10L8 5.500l4.500 4.500' : 'M3.500 6L8 10.500 12.500 6', toggle: () => this.setState({ open: this.state.open === n ? -1 : n }) }))
+};
+}
+}
+</script>
+</body>
+</html>

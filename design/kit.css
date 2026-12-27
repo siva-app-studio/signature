@@ -1,0 +1,162 @@
+/* IFF theme on native iOS structure. Light is the default; data-theme="dark" on any root switches it.
+   #0075CF, #00416B, #003C61 and #E4F1FA are measured from iff.com. */
+:root,[data-theme="light"]{
+--bg:#F0F5F9;--card:#FFFFFF;--ink:#00263F;--ink2:#4A6072;--line:#DAE4EC;--fill:#E1EAF1;--thumb:#FFFFFF;
+--tint:#0075CF;--tint-text:#0063B0;--on-tint:#FFFFFF;--exp:#A84300;--chg:#0063B0;--req:#8C2F88;--ok:#1B7337;--danger:#C4262E;--warn:#8F4D00;
+--g-fill:rgba(255,255,255,.64);--g-edge:rgba(255,255,255,.95);--g-low:rgba(0,38,63,.10);--g-shadow:0 10px 30px rgba(0,38,63,.16),0 1px 3px rgba(0,38,63,.10);
+--g-sheet:rgba(243,248,251,.88);--scrim:rgba(0,24,41,.36)}
+[data-theme="dark"]{
+--bg:#000000;--card:#14212B;--ink:#F2F7FB;--ink2:#A3B5C3;--line:#263846;--fill:#22323F;--thumb:#4A6072;
+--tint:#4BA6EF;--tint-text:#6CB8F5;--on-tint:#00233D;--exp:#FFA868;--chg:#6CB8F5;--req:#E8A3E2;--ok:#74D48F;--danger:#FF938C;--warn:#FFC368;
+--g-fill:rgba(34,50,63,.66);--g-edge:rgba(255,255,255,.32);--g-low:rgba(255,255,255,.08);--g-shadow:0 10px 30px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.4);
+--g-sheet:rgba(20,32,42,.90);--scrim:rgba(0,0,0,.6)}
+.k{font-family:-apple-system,"SF Pro Text","SF Pro Display",Inter,"Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.k,.k *{box-sizing:border-box}
+textarea::placeholder{color:var(--ink2);opacity:1}
+:where(.k) button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+a:where(.k *){color:inherit;text-decoration:none}
+.k button:focus-visible,.k a:focus-visible,.k textarea:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+.k h1,.k h2,.k h3,.k p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+/* Liquid Glass, regular */
+.glass{color:var(--ink);background:var(--g-fill);-webkit-backdrop-filter:blur(11px) saturate(1.8);backdrop-filter:blur(11px) saturate(1.8);
+box-shadow:inset 1px 1px 1px var(--g-edge),inset -1px -1px 1px var(--g-edge),inset 0 0 0 .5px var(--g-low),inset 0 -8px 14px -10px var(--g-low),var(--g-shadow)}
+/* Liquid Glass, tinted: Approve only */
+.glass-t{color:var(--on-tint);background:var(--tint);box-shadow:inset 1px 1px 1px rgba(255,255,255,.55),inset -1px -1px 1px rgba(255,255,255,.28),var(--g-shadow)}
+.glass-t:disabled{color:var(--ink2);background:var(--fill);box-shadow:none}
+.glass-s{background:var(--g-sheet);-webkit-backdrop-filter:blur(12px) saturate(1.8);backdrop-filter:blur(12px) saturate(1.8);
+box-shadow:inset 1px 1px 1px var(--g-edge),inset -1px -1px 1px var(--g-edge),var(--g-shadow)}
+/* Liquid Glass, IFF navy: tab bar and search. Capsules, 16 from the edge, so 32 corners sit concentric with the 48 screen corner */
+.glass-n{color:#fff;background-color:rgba(0,65,107,.8);-webkit-backdrop-filter:blur(11px) saturate(1.8);backdrop-filter:blur(11px) saturate(1.8);
+box-shadow:inset 1px 1px 1px rgba(255,255,255,.42),inset -1px -1px 1px rgba(255,255,255,.24),var(--g-shadow)}
+.k .glass-n a:focus-visible{outline-color:#fff;outline-offset:-3px}
+/* Press: shrinks fast, springs back on release */
+:root{--spring:cubic-bezier(.3,1.5,.5,1);--push:cubic-bezier(.32,.72,0,1)}
+.glass,.glass-t,.glass-n,a.leaf{transition:transform .45s var(--spring)}
+.k .tab{transition:transform .45s var(--spring),background-color .25s ease,color .25s ease}
+button.glass:active,button.glass-t:enabled:active,button.glass-n:active,a.glass:active,a.glass-t:active,a.leaf:active,.k .tab:active{transform:scale(.94);transition-duration:.12s}
+/* The IFF card, one per screen: navy, leaf corners, quarter circles */
+.brand{color:#fff;border-radius:30px 4px 30px 4px;background-color:#00416B;background-repeat:no-repeat;
+background-image:radial-gradient(circle at 100% 100%,#0075CF 71.500px,transparent 72px),radial-gradient(circle at 0 0,#0B5F9C 71.500px,transparent 72px),radial-gradient(circle at 100% 0,#0B5F9C 71.500px,transparent 72px);
+background-size:72px 72px;background-position:right 0 top 0,right 0 top 72px,right 72px top 0}
+.leaf{border-radius:18px 3px 18px 3px}
+.card{background:var(--card);border-radius:26px;overflow:hidden}
+.sec{font-size:17px;line-height:22px;font-weight:600;padding:0 16px 8px;color:var(--ink)}
+/* Inbox text stops at two lines */
+.two{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tile{display:flex;align-items:center;justify-content:center;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 11%,var(--card))}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;line-height:18px;font-weight:600;padding:3px 10px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card))}
+/* Filter tabs: any number, scrolls sideways edge to edge */
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-5px -16px;padding:5px 16px}
+.tabs::-webkit-scrollbar{display:none}
+.k .tab{flex:none;height:44px;border-radius:22px;padding:0 11px 0 12px;display:flex;align-items:center;gap:6px;font-size:15px;line-height:20px;font-weight:600;white-space:nowrap}
+.tab svg{flex:none}
+.tab-n{min-width:22px;height:22px;border-radius:11px;padding:0 6px;font-size:13px;line-height:22px;text-align:center}
+.nav{position:absolute;top:56px;left:16px;right:16px;display:flex;justify-content:space-between}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+/* Scroll edges: content softens under the floating bars */
+.edge,.edge-t{position:absolute;left:0;right:0;pointer-events:none}
+.edge{bottom:0;height:120px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 88%,transparent) 85%)}
+.edge-t{top:0;height:104px;background:linear-gradient(to top,transparent,var(--bg) 55%)}
+@keyframes rise{from{transform:translateY(60px)}}
+.rise{animation:rise .32s cubic-bezier(.2,.9,.3,1)}
+/* Tab bar: the capsule moves on touch, then settles; the selected icon bounces */
+.cap{transition:transform .4s cubic-bezier(.3,1.25,.5,1);animation:cap .5s ease-out}
+@keyframes cap{40%{scale:1.05 .92}}
+.k a[aria-current="page"] svg{animation:bounce .5s ease-out}
+@keyframes bounce{from{transform:scale(.8)}45%{transform:scale(1.16)}}
+/* App shell: every screen stays loaded and only moves, so nothing reloads or flashes.
+   Push and pop use the iOS curve: the new screen covers, the old one moves back by 30%, the glass buttons hold still and fade across. */
+.app{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;isolation:isolate}
+.app textarea,.app input{-webkit-user-select:text;user-select:text}
+.app .scroll{overscroll-behavior:contain;touch-action:pan-x pan-y}
+.layer,.page{position:absolute;inset:0;transform:translate3d(var(--x,0px),var(--y,0px),0)}
+.page{visibility:hidden;--x:390px;--o:0;box-shadow:0 0 34px rgba(0,24,41,.16)}
+.page .scroll{touch-action:pan-y}
+.layer>.tabpage{position:absolute;inset:0;visibility:hidden;transition:visibility 0s .18s}
+.layer>.tabpage.on{visibility:inherit;transition:none;z-index:1;animation:tabin .18s ease-out}
+.page>*>.k,.tabpage>*>.k,.page>.k,.tabpage>.k,.over>*>.k,.over>.k{overflow:visible!important}
+.over{position:absolute;inset:0;z-index:2}
+.app .nav,.page .bar,.tabbar,.over .dock{transform:translate3d(calc(var(--x,0px)*-1),calc(var(--y,0px)*-1),0)}
+.app .nav .glass,.page .bar>*,.tabbar .glass-n,.over .glass-n{opacity:var(--o,1);scale:calc(.88 + .12*var(--o,1))}
+.tabbar{position:absolute;left:0;bottom:0;width:390px;z-index:2}
+.dim{z-index:3;position:absolute;inset:0;background:#00101C;opacity:var(--dim,0);pointer-events:none}
+.app.anim .layer,.app.anim .page,.app.anim .nav,.app.anim .page .bar,.app.anim .tabbar,.app.anim .over .dock{transition:transform var(--dur,.5s) var(--push)}
+.app.anim .nav .glass,.app.anim .page .bar>*,.app.anim .tabbar .glass-n,.app.anim .over .glass-n{transition:transform .45s var(--spring),opacity calc(var(--dur,.5s)*.6) ease,scale var(--dur,.5s) var(--push)}
+.app.anim .dim{transition:opacity var(--dur,.5s) var(--push)}
+/* Tab switch: iOS swaps at once, no slide. The old screen stays underneath for the short fade */
+@keyframes tabin{from{opacity:0}}
+/* The tapped row stays lit until you come back */
+.press{transition:background-color .45s ease,box-shadow .45s ease}
+.press[data-sel]{background:var(--fill);box-shadow:-16px 0 0 var(--fill),16px 0 0 var(--fill);transition-duration:0s}
+/* App mark: one line draws the leaf, then the tick */
+.mark{display:block;overflow:visible;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.mark path{stroke-dasharray:1.001;stroke-dashoffset:0}
+/* Pull to refresh: the line follows the finger, runs while loading, then fills */
+.tabpage.on .scroll{transform:translate3d(0,var(--pull,0px),0)}
+.refresh{z-index:2;position:absolute;top:66px;left:50%;width:36px;height:36px;margin-left:-18px;color:var(--tint);pointer-events:none;opacity:min(1,calc(var(--p,0)*5));transform:translate3d(0,calc(var(--pull,0px)*.45),0)}
+.refresh .m1{stroke-dashoffset:clamp(0,calc(1 - var(--p,0)/.75),1)}
+.refresh .m2{stroke-dashoffset:clamp(0,calc((1 - var(--p,0))/.25),1);opacity:min(1,max(0,calc(var(--p,0)*20 - 15)))}
+.app.settle .tabpage.on .scroll,.app.settle .refresh{transition:transform .5s var(--push),opacity .3s ease}
+.app.settle .refresh path{transition:stroke-dashoffset .4s var(--push)}
+.app.loading .refresh .m1{stroke-dasharray:.42 .58;stroke-dashoffset:0;transition:none;animation:run .85s linear infinite}
+.app.loading .refresh .m2{opacity:0;transition:none}
+@keyframes run{to{stroke-dashoffset:-1}}
+.app.done .refresh .mark{animation:pop .45s var(--spring)}
+.app.done .refresh .m1{fill:var(--tint)}
+.app.done .refresh .m2{stroke:var(--on-tint);animation:tick .35s .08s ease-out backwards}
+@keyframes tick{from{stroke-dashoffset:1}}
+/* Launch: the mark draws itself, fills, then opens into the app */
+.splash{position:absolute;inset:0;z-index:20;background:#00416B;color:#fff;display:flex;align-items:center;justify-content:center;visibility:hidden;opacity:0;pointer-events:none;animation:splash 1.75s linear}
+.splash .mark{width:104px;height:104px;animation:open 1.75s linear}
+.splash .m1{fill:#0075CF;animation:tick .7s .1s cubic-bezier(.6,0,.2,1) backwards,fill .3s .8s ease-out backwards}
+.splash .m2{animation:tick .35s .72s ease-out backwards,hide .72s step-end}
+.splash.still{visibility:visible;opacity:1}
+.splash.still,.splash.still .mark,.splash.still path{animation:none}
+@keyframes splash{0%,74%{visibility:visible;opacity:1;animation-timing-function:ease-in}100%{visibility:visible;opacity:0}}
+@keyframes open{0%,48%{transform:scale(1);animation-timing-function:cubic-bezier(.4,0,.6,1)}62%{transform:scale(.88);opacity:1;animation-timing-function:cubic-bezier(.6,0,.8,.5)}84%,100%{transform:scale(3.4);opacity:0}}
+@keyframes fill{from{fill:transparent}}
+@keyframes hide{from{opacity:0}}
+.app:not(.still) .layer{animation:arrive .55s 1.25s var(--push) backwards}
+@keyframes arrive{from{scale:.94}}
+/* Search: the button widens into the field, results fade in behind it */
+.find{animation:find .5s var(--push)}
+@keyframes find{from{clip-path:inset(0 0 0 222px round 32px)}to{clip-path:inset(-40px round 72px)}}
+.find:focus-within{outline:2px solid rgba(255,255,255,.7);outline-offset:-4px}
+.find input{-webkit-appearance:none;appearance:none;outline:none;caret-color:#fff}
+.find input::placeholder{color:rgba(255,255,255,.85);opacity:1}
+.find input::-webkit-search-cancel-button{display:none}
+.fade{animation:fade .25s ease}
+@keyframes fade{from{opacity:0}}
+.hit{color:var(--tint-text);background:color-mix(in srgb,var(--tint) 16%,transparent);border-radius:4px}
+/* Push: detail content arrives from the right while the glass buttons stay put */
+.push{animation:push .5s var(--push)}
+@keyframes push{from{transform:translateX(100%)}}
+/* Sheet: springs up, follows the finger down */
+.scrim{transition:background-color .3s ease;animation:dim .3s ease}
+@keyframes dim{from{background-color:transparent}}
+.sheet{transition:transform .32s var(--push);animation:sheet .5s cubic-bezier(.2,1.1,.35,1)}
+@keyframes sheet{from{transform:translateY(110%)}}
+.scan{animation:scan .45s ease-in-out infinite alternate}
+@keyframes scan{to{transform:scale(1.18);opacity:.55}}
+.pop{animation:pop .5s var(--spring)}
+@keyframes pop{from{transform:scale(.4)}}
+.draw{stroke-dasharray:40;animation:draw .7s .12s ease-out backwards}
+@keyframes draw{from{stroke-dashoffset:40}}
+.drop{animation:drop .3s var(--push)}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}}
+/* Inbox rows: highlight on touch, slide with the finger, collapse once decided */
+.row-in{position:relative;min-height:0}
+.row-move{background:var(--card);touch-action:pan-y;transition:transform .42s cubic-bezier(.25,1.2,.4,1)}
+.row-move.drag{-webkit-user-select:none;user-select:none}
+.row-move:not(.drag) .press:active{background:var(--fill);box-shadow:-16px 0 0 var(--fill),16px 0 0 var(--fill)}
+.leave{display:grid;grid-template-rows:0fr;opacity:0;animation:leave .36s var(--push)}
+.leave .row-in{overflow:hidden}
+@keyframes leave{from{grid-template-rows:1fr;opacity:1}}
+/* Switch: the thumb slides, and swells while held */
+.track{transition:background-color .25s ease}
+.thumb{transition:transform .4s var(--spring),scale .25s ease}
+button:active .thumb{scale:1.14 1.22}
+@media (prefers-reduced-motion:reduce){.k,.k *{animation:none!important;transition:none!important}}
+@media (prefers-reduced-transparency:reduce){.glass,.glass-s{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}.glass-n{background-color:#00416B;-webkit-backdrop-filter:none;backdrop-filter:none}}

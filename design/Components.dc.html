@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Components</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./kit.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="k" style="width: 1280px; min-height: 1920px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div data-theme="{{t.key}}" style="background: var(--bg); color: var(--ink); padding: 56px 48px; display: flex; flex-direction: column; gap: 32px">
+<h1 style="font-size: 36px; line-height: 44px; font-weight: 700; letter-spacing: -0.6px">{{t.name}}</h1>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="font-size: 17px; line-height: 22px">Decision buttons</h2>
+<div style="display: flex; gap: 10px"><button class="glass" style="flex: 1; height: 56px; border-radius: 28px; text-align: center; font-size: 17px; font-weight: 600">Send back</button><button class="glass-t" style="flex: 1.500; height: 56px; border-radius: 28px; text-align: center; font-size: 17px; font-weight: 600">Approve</button></div>
+<div style="display: flex; gap: 10px"><button class="glass-t" disabled="{{yes}}" style="flex: 1.500; height: 56px; border-radius: 28px; text-align: center; font-size: 17px; font-weight: 600">Select items to approve</button><button style="flex: 1; height: 56px; text-align: center; font-size: 17px; font-weight: 600; color: var(--danger)">Reject instead</button></div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="font-size: 17px; line-height: 22px">Filter, navigation and IFF card</h2>
+<div style="display: flex; justify-content: space-between"><button class="glass" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 5l-7 7 7 7"/></svg></button><button class="glass" style="height: 44px; padding: 0 18px; border-radius: 22px; font-size: 17px; font-weight: 600">Select</button></div>
+<div class="tabs">
+<sc-for list="{{tabs}}" as="b" hint-placeholder-count="4">
+<button class="tab" style="color: {{b.fg}}; background: {{b.bg}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{b.ic}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{b.icon}}"/></svg><span>{{b.label}}</span><span class="tab-n num" style="background: {{b.nb}}">{{b.count}}</span></button>
+</sc-for>
+</div>
+<div class="brand" style="padding: 18px 20px 20px"><p style="font-size: 24px; line-height: 30px; font-weight: 700">2 due today</p><p style="font-size: 16px; line-height: 22px; margin-bottom: 14px">One expense, one change</p><button class="leaf" style="height: 44px; padding: 0 18px; background: #fff; color: #0063B0; font-size: 16px; font-weight: 600">Start review</button></div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="font-size: 17px; line-height: 22px">Inbox rows and warnings</h2>
+<div class="card" style="padding: 4px 16px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<div style="--c: {{r.c}}; display: flex; gap: 12px; padding: 12px 0; border-top: {{r.rule}}">
+<span class="tile" style="width: 40px; height: 40px; border-radius: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"/></svg></span>
+<div style="flex: 1; min-width: 0"><p class="two" style="font-size: 17px; line-height: 22px; font-weight: 600">{{r.title}}</p><p class="two" style="font-size: 15px; line-height: 20px; color: var(--ink2); margin-top: 2px">{{r.sub}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px"><sc-if value="{{r.flag}}" hint-placeholder-val="{{false}}"><span class="pill" style="--c: var(--warn)"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v6M8 12.500v.1"/></svg>{{r.flag}}</span></sc-if><sc-for list="{{r.chips}}" as="h" hint-placeholder-count="2"><span class="pill num" style="--c: var(--ink2)">{{h}}</span></sc-for></div>
+<div style="display: flex; align-items: center; margin: 10px 0 0 -52px"><span class="tile" aria-hidden="true" style="--c: var(--ink2); width: 32px; height: 32px; margin: 0 16px 0 4px; border-radius: 16px; font-size: 12px; font-weight: 700">{{r.ini}}</span><div style="flex: 1; min-width: 0"><p style="font-size: 15px; line-height: 20px; font-weight: 600">{{r.who}}</p><p style="font-size: 13px; line-height: 18px; color: var(--ink2)">{{r.role}}</p></div><span class="num" style="flex: none; margin-left: 8px; font-size: 15px; line-height: 20px; font-weight: 600">{{r.value}}</span></div></div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="font-size: 17px; line-height: 22px">Status labels</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="pill" style="--c: var(--ok)">Approved</span><span class="pill" style="--c: var(--warn)">Sent back</span><span class="pill" style="--c: var(--danger)">Rejected</span><span class="pill" style="--c: var(--exp)">Expense</span><span class="pill" style="--c: var(--chg)">Change</span><span class="pill" style="--c: var(--req)">Request</span></div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="font-size: 17px; line-height: 22px">Risk level</h2>
+<div class="card" style="padding: 16px; display: grid; grid-template-columns: auto 1fr; gap: 12px 20px; align-items: center; font-size: 16px; line-height: 22px">
+<sc-for list="{{risks}}" as="k" hint-placeholder-count="4">
+<div style="display: contents"><span style="font-weight: 600">{{k.name}}</span><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px"><span style="height: 8px; border-radius: 4px; background: {{k.a}}"></span><span style="height: 8px; border-radius: 4px; background: {{k.b}}"></span><span style="height: 8px; border-radius: 4px; background: {{k.c}}"></span><span style="height: 8px; border-radius: 4px; background: {{k.d}}"></span></div></div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="font-size: 17px; line-height: 22px">Approval steps and toast</h2>
+<div style="display: flex; flex-direction: column; gap: 16px"><dc-import name="Chain" hint-size="358px,230px"></dc-import>
+<div class="glass" style="width: 358px; height: 52px; border-radius: 26px; padding: 0 8px 0 20px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 600"><span>2 approved</span><button style="height: 44px; padding: 0 14px; color: var(--tint-text)">Undo</button></div></div>
+</section>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1920}}'>
+class Component extends DCLogic {
+renderVals() {
+const f = 'var(--fill)', on = (n, c) => ({ a: n > 0 ? c : f, b: n > 1 ? c : f, c: n > 2 ? c : f, d: n > 3 ? c : f });
+return {
+tabs: [
+['All', '6', '#fff', 'M4 13l3-8h10l3 8v6H4zM4 13h5l1 2.500h4l1-2.500h5'],
+['Expenses', '2', 'var(--exp)', 'M6 3.500h12v17l-3-2-3 2-3-2-3 2zM9 8.500h6M9 12.500h6'],
+['Changes', '2', 'var(--chg)', 'M4 9h14l-3.500-3.500M20 15H6l3.500 3.500'],
+['Requests', '2', 'var(--req)', 'M12 3.500l8 4.200v8.600l-8 4.200-8-4.200V7.700zM4.300 7.900l7.700 4 7.700-4M12 12v8.300']
+].map(([label, count, ic, icon], n) => ({ label, count, ic, icon, bg: n ? 'var(--card)' : '#0075CF', fg: n ? 'var(--ink)' : '#fff', nb: n ? 'var(--fill)' : 'rgba(0,0,0,.22)' })),
+yes: true, themes: [{ key: 'light', name: 'Components, light' }, { key: 'dark', name: 'Components, dark' }],
+rows: [
+{ c: 'var(--exp)', title: 'Mumbai client visit, 14 to 17 December', sub: 'Return flight, 3 hotel nights, client dinner and 4 cab rides', chips: ['Concur', '4 expenses'], ini: 'PR', role: 'Enterprise sales', who: 'Priya Raman', value: '₹48,620', flag: '1 item over limit', rule: 'none', icon: 'M6 3.500h12v17l-3-2-3 2-3-2-3 2zM9 8.500h6M9 12.500h6' },
+{ c: 'var(--chg)', title: 'Restart reporting server before month end', sub: 'Planned restart on Sun 3 Jan, 06:00 to 06:15, no user impact', chips: ['ServiceNow', '15 min', 'Tested'], ini: 'LW', role: 'Data platform', who: 'Lin Wei', value: 'Low risk', rule: '1px solid var(--line)', icon: 'M4 9h14l-3.500-3.500M20 15H6l3.500 3.500' },
+{ c: 'var(--req)', title: 'Laptop kit for new joiner, Kabir Das', sub: 'Developer laptop, 27 inch monitor and docking station', chips: ['REQ0028114', '3 items', 'By Thu 31 Dec'], ini: 'MN', role: 'Product engineering', who: 'Meera Nair', value: '₹2,19,400', rule: '1px solid var(--line)', icon: 'M12 3.500l8 4.200v8.600l-8 4.200-8-4.200V7.700zM4.300 7.900l7.700 4 7.700-4M12 12v8.300' }
+],
+risks: [{ name: 'Low', ...on(1, 'var(--tint)') }, { name: 'Moderate', ...on(2, 'var(--tint)') }, { name: 'High', ...on(3, 'var(--warn)') }, { name: 'Very high', ...on(4, 'var(--danger)') }]
+};
+}
+}
+</script>
+</body>
+</html>

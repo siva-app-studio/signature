@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Approvals inbox</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./kit.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="k" data-theme="{{theme}}" style="position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--bg); color: var(--ink)">
+<div class="scroll">
+<header style="padding: 112px 20px 14px"><h1 style="font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.4px">Approvals</h1></header>
+<main style="padding: 0 16px 120px; display: flex; flex-direction: column; gap: 22px">
+<div class="tabs" role="group" aria-label="Filter by type">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button class="tab" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="color: {{t.fg}}; background: {{t.bg}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{t.ic}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"/></svg><span>{{t.label}}</span><span class="tab-n num" style="background: {{t.nb}}">{{t.count}}</span></button>
+</sc-for>
+</div>
+<sc-if value="{{hero}}" hint-placeholder-val="{{true}}">
+<section class="brand" style="padding: 18px 20px 20px; margin-bottom: 2px">
+<h2 style="font-size: 24px; line-height: 30px">2 due today</h2>
+<p style="font-size: 16px; line-height: 22px; margin-bottom: 14px">One expense, one change</p>
+<a class="leaf" href="Expense.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; background: #fff; color: #0063B0; font-size: 16px; font-weight: 600">Start review<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+</section>
+</sc-if>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+<section><h2 class="sec">{{g.name}}</h2><div class="card">
+<sc-for list="{{g.items}}" as="i" hint-placeholder-count="3">
+<div class="{{i.cls}}" style="position: relative; --c: {{i.c}}"><div class="row-in">
+<sc-if value="{{i.swiped}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 12px; top: 0; bottom: 0; display: flex; align-items: center; gap: 8px; opacity: {{i.shown}}">
+<a href="{{i.href}}" aria-label="Open to send back" style="width: 52px; height: 52px; border-radius: 26px; background: var(--warn); color: var(--card); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3L2.500 6.500 6 10M3 6.500h6.500a3.300 3.300 0 010 6.500H7"/></svg></a>
+<sc-if value="{{i.quick}}" hint-placeholder-val="{{true}}"><button aria-label="Approve" onClick="{{i.approveOne}}" style="width: {{i.okW}}; height: 52px; border-radius: 26px; background: var(--tint); color: var(--on-tint); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.500l3.500 3.500L13 4.500"/></svg></button></sc-if>
+</div></sc-if>
+<div class="{{i.moveCls}}" onPointerDown="{{i.down}}" onPointerMove="{{i.move}}" onPointerUp="{{i.up}}" onPointerCancel="{{i.cancel}}" onClickCapture="{{i.guard}}" style="margin: 0 16px; border-top: {{i.rule}}; {{i.shift}}">
+<sc-if value="{{selecting}}" hint-placeholder-val="{{false}}">
+<button aria-pressed="{{i.on}}" disabled="{{i.locked}}" onClick="{{i.toggle}}" style="width: 100%; padding: 12px 0; display: flex; gap: 12px; align-items: center">
+<span style="width: 28px; height: 28px; margin: 0 6px; flex: none; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: var(--on-tint); background: {{i.ckBg}}; border: {{i.ckBorder}}"><sc-if value="{{i.on}}" hint-placeholder-val="{{false}}"><svg class="pop" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.500l3.500 3.500L13 4.500"/></svg></sc-if></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 17px; line-height: 22px; font-weight: 600">{{i.title}}</span><span style="display: block; font-size: 15px; line-height: 20px; color: var(--ink2)">{{i.selNote}}</span></span>
+</button>
+</sc-if>
+<sc-if value="{{browsing}}" hint-placeholder-val="{{true}}">
+<a class="press" draggable="false" href="{{i.href}}" style="padding: 12px 0; display: flex; gap: 12px; align-items: flex-start">
+<span class="tile" style="width: 40px; height: 40px; border-radius: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{i.icon}}"/></svg></span>
+<span style="flex: 1; min-width: 0">
+<span class="two" style="font-size: 17px; line-height: 22px; font-weight: 600">{{i.title}}</span>
+<span class="two" style="font-size: 15px; line-height: 20px; color: var(--ink2); margin-top: 2px">{{i.sub}}</span>
+<span style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px">
+<sc-if value="{{i.flag}}" hint-placeholder-val="{{false}}"><span class="pill" style="--c: var(--warn)"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v6M8 12.500v.1"/></svg>{{i.flag}}</span></sc-if>
+<sc-for list="{{i.chips}}" as="h" hint-placeholder-count="2"><span class="pill num" style="--c: var(--ink2)">{{h}}</span></sc-for>
+</span>
+<span style="display: flex; align-items: center; margin: 10px 0 0 -52px">
+<span class="tile" aria-hidden="true" style="--c: var(--ink2); width: 32px; height: 32px; margin: 0 16px 0 4px; border-radius: 16px; font-size: 12px; font-weight: 700">{{i.ini}}</span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px; line-height: 20px; font-weight: 600">{{i.who}}</span><span style="display: block; font-size: 13px; line-height: 18px; color: var(--ink2)">{{i.role}}</span></span>
+<span class="num" style="flex: none; margin-left: 8px; font-size: 15px; line-height: 20px; font-weight: 600">{{i.value}}</span>
+</span>
+</span>
+<svg width="10" height="22" viewBox="0 0 10 22" fill="none" stroke="var(--ink2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; align-self: center"><path d="M2 6l5 5-5 5"/></svg>
+</a>
+</sc-if>
+</div>
+</div>
+</div>
+</sc-for>
+</div></section>
+</sc-for>
+<sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
+<section class="card" style="padding: 40px 24px; text-align: center"><h2 style="font-size: 20px; line-height: 26px">Nothing waiting here</h2><p style="font-size: 15px; line-height: 21px; color: var(--ink2); margin-top: 4px">New approvals appear as soon as they are assigned to you.</p></section>
+</sc-if>
+</main>
+</div>
+<div class="edge"></div>
+<div class="edge-t"></div>
+<div class="nav" style="justify-content: flex-end"><button class="glass" onClick="{{toggleSelect}}" style="height: 44px; padding: 0 18px; border-radius: 22px; font-size: 17px; font-weight: 600">{{selectLabel}}</button></div>
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+<div class="glass rise" role="status" style="position: absolute; left: 20px; right: 20px; bottom: 96px; height: 52px; border-radius: 26px; padding: 0 8px 0 20px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 600"><span>{{toast}}</span><button onClick="{{undo}}" style="height: 44px; padding: 0 14px; color: var(--tint-text)">Undo</button></div>
+</sc-if>
+<div style="position: absolute; left: 0; bottom: 0; width: 390px">
+<sc-if value="{{ownBar}}" hint-placeholder-val="{{true}}"><dc-import name="TabBar" active="inbox" on-search="{{openSearch}}" hint-size="390px,84px"></dc-import></sc-if>
+<sc-if value="{{selecting}}" hint-placeholder-val="{{false}}"><div style="padding: 0 20px 24px"><button class="glass-t" disabled="{{none}}" onClick="{{approve}}" style="width: 100%; height: 56px; border-radius: 28px; text-align: center; font-size: 17px; font-weight: 600">{{approveLabel}}</button></div></sc-if>
+</div>
+<sc-if value="{{searching}}" hint-placeholder-val="{{false}}"><div style="position: absolute; inset: 0; z-index: 5"><dc-import name="Search" tab="inbox" theme="{{theme}}" gone="{{gone}}" on-close="{{closeSearch}}" hint-size="390px,844px"></dc-import></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"swipe":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { tab: null, selecting: false, picked: [], gone: [], last: [], leaving: [], open: undefined, drag: null, settle: false, searching: false };
+componentDidUpdate(p, st) {
+if (!st) return;
+if (st.selecting !== this.state.selecting && this.props.onSelecting) this.props.onSelecting(this.state.selecting);
+if (st.gone !== this.state.gone && this.props.onGone) this.props.onGone(this.state.gone);
+}
+// The row collapses first, then leaves the list
+remove(ids) {
+if (this.busy || !ids.length) return;
+this.busy = true;
+this.setState({ leaving: ids, drag: null, open: null, last: [] });
+setTimeout(() => {
+this.busy = false;
+this.setState({ gone: [...this.state.gone, ...ids], last: ids, leaving: [], picked: [], selecting: false, settle: true });
+setTimeout(() => this.setState({ settle: false }), 60);
+}, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 340);
+}
+renderVals() {
+const s = this.state, tab = s.tab ?? (this.props.swipe ? 'req' : 'all');
+const T = {
+exp: { label: 'Expenses', c: 'var(--exp)', href: 'Expense.dc.html', icon: 'M6 3.500h12v17l-3-2-3 2-3-2-3 2zM9 8.500h6M9 12.500h6' },
+chg: { label: 'Changes', c: 'var(--chg)', href: 'Change.dc.html', icon: 'M4 9h14l-3.500-3.500M20 15H6l3.500 3.500' },
+req: { label: 'Requests', c: 'var(--req)', href: 'Request.dc.html', icon: 'M12 3.500l8 4.200v8.600l-8 4.200-8-4.200V7.700zM4.300 7.900l7.700 4 7.700-4M12 12v8.300' }
+};
+const all = [
+{ id: 1, t: 'exp', d: 0, title: 'Mumbai client visit, 14 to 17 December', sub: 'Return flight, 3 hotel nights, client dinner and 4 cab rides', chips: ['Concur', '4 expenses'], who: 'Priya Raman', ini: 'PR', role: 'Enterprise sales', value: '₹48,620', flag: '1 item over limit' },
+{ id: 2, t: 'chg', d: 0, title: 'Renew payment gateway certificates', sub: 'Affects Checkout and Payments on Sat 9 Jan, 22:00 to 23:30', chips: ['CHG0041872', 'No downtime'], who: 'Daniel Okafor', ini: 'DO', role: 'Platform operations', value: 'Moderate risk', flag: '1 schedule conflict' },
+{ id: 3, t: 'req', d: 1, title: 'Laptop kit for new joiner, Kabir Das', sub: 'Developer laptop, 27 inch monitor and docking station', chips: ['REQ0028114', '3 items', 'By Thu 31 Dec'], who: 'Meera Nair', ini: 'MN', role: 'Product engineering', value: '₹2,19,400' },
+{ id: 4, t: 'exp', d: 1, title: 'Design team offsite, travel and meals', sub: 'Venue, lunch and shared cabs for 9 people in Bengaluru', chips: ['Concur', '3 expenses', 'Within limits'], who: 'Arjun Shah', ini: 'AS', role: 'Product design', value: '₹12,350' },
+{ id: 5, t: 'chg', d: 1, title: 'Restart reporting server before month end', sub: 'Planned restart on Sun 3 Jan, 06:00 to 06:15, no user impact', chips: ['ServiceNow', '15 min', 'Tested'], who: 'Lin Wei', ini: 'LW', role: 'Data platform', value: 'Low risk' },
+{ id: 6, t: 'req', d: 1, title: 'Finance folder access for the audit team', sub: 'Read-only access to the year-end close folder until March', chips: ['ServiceNow', 'Read only', '2 people'], who: 'Sofia Costa', ini: 'SC', role: 'Finance control', value: '90 days' }
+].filter((i) => !s.gone.includes(i.id));
+const shown = all.filter((i) => tab === 'all' || i.t === tab);
+const deco = (i, n) => {
+const on = s.picked.includes(i.id), gone = s.leaving.includes(i.id), quick = !i.flag;
+const openId = s.open === undefined ? (this.props.swipe ? 3 : null) : s.open;
+const wide = quick ? 132 : 72, full = 230, live = !!s.drag && s.drag.id === i.id;
+const x = s.selecting ? 0 : gone ? -358 : live ? s.drag.x : openId === i.id ? -wide : 0, swiped = x < 0;
+return { ...i, ...T[i.t], on, swiped, quick, cls: gone ? 'leave' : '', moveCls: live ? 'row-move drag' : 'row-move',
+shown: Math.min(1, -x / wide), okW: Math.max(52, -x - 80) + 'px',
+shift: 'transform: ' + (x ? 'translateX(' + x + 'px)' : 'none') + (live || s.settle ? '; transition: none' : ''), locked: !!i.flag,
+down: (e) => { this.moved = false; this.g = s.selecting || this.busy ? null : { id: i.id, sx: e.clientX, sy: e.clientY, base: x, x, axis: '' }; },
+move: (e) => {
+const g = this.g;
+if (!g || g.id !== i.id) return;
+const dx = e.clientX - g.sx, dy = e.clientY - g.sy;
+if (!g.axis) {
+if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+if (g.axis === 'x') { this.moved = true; e.currentTarget.setPointerCapture(e.pointerId); }
+}
+if (g.axis !== 'x') return;
+const to = Math.min(0, g.base + dx);
+g.x = !quick && to < -wide ? -wide + (to + wide) * 0.25 : Math.max(-300, to);
+this.setState({ drag: { id: i.id, x: g.x }, open: null });
+},
+up: () => {
+const g = this.g;
+this.g = null;
+if (!g || g.axis !== 'x') return;
+if (quick && g.x < -full) this.remove([i.id]);
+else this.setState({ drag: null, open: g.x < -wide / 2 ? i.id : null });
+},
+cancel: () => { this.g = null; if (s.drag) this.setState({ drag: null }); },
+guard: (e) => {
+if (this.moved || swiped) { e.preventDefault(); e.stopPropagation(); }
+if (!this.moved && swiped) this.setState({ open: null });
+this.moved = false;
+},
+approveOne: () => this.remove([i.id]), rule: n ? '1px solid var(--line)' : 'none',
+selNote: i.flag ? 'Open to review: ' + i.flag : i.who + ', ' + i.value,
+ckBg: on ? 'var(--tint)' : i.flag ? 'var(--fill)' : 'transparent', ckBorder: on || i.flag ? 'none' : '2px solid var(--ink2)',
+toggle: () => this.setState({ picked: on ? s.picked.filter((x) => x !== i.id) : [...s.picked, i.id] }) };
+};
+const groups = [['Due today', 0], ['This week', 1]].map(([name, d]) => ({ name, items: shown.filter((i) => i.d === d).map(deco) })).filter((g) => g.items.length);
+const due = all.filter((i) => i.d === 0).length, n = s.picked.length;
+return {
+theme: this.props.theme ?? 'light', groups, empty: !groups.length,
+hero: due === 2 && tab === 'all' && !s.selecting,
+tabs: [['all', { label: 'All', c: 'var(--tint-text)', icon: 'M4 13l3-8h10l3 8v6H4zM4 13h5l1 2.500h4l1-2.500h5' }], ...Object.entries(T).sort(([a], [b]) => this.props.swipe ? (b === 'req') - (a === 'req') : 0)].map(([k, t]) => ({ label: t.label, icon: t.icon, count: String(all.filter((i) => k === 'all' || i.t === k).length), on: tab === k, bg: tab === k ? '#0075CF' : 'var(--card)', fg: tab === k ? '#fff' : 'var(--ink)', ic: tab === k ? '#fff' : t.c, nb: tab === k ? 'rgba(0,0,0,.22)' : 'var(--fill)', pick: () => this.setState({ tab: k }) })),
+selecting: s.selecting, browsing: !s.selecting, ownBar: !s.selecting && !this.props.bare, selectLabel: s.selecting ? 'Cancel' : 'Select',
+toggleSelect: () => this.setState({ selecting: !s.selecting, picked: [], last: [], open: null }),
+none: !n, approveLabel: n ? 'Approve ' + n : 'Select items to approve',
+approve: () => this.remove(s.picked),
+searching: s.searching, gone: s.gone, openSearch: () => this.setState({ searching: true, open: null, last: [] }), closeSearch: () => this.setState({ searching: false }),
+toast: s.last.length ? s.last.length + ' approved' : '',
+undo: () => this.setState({ gone: s.gone.filter((x) => !s.last.includes(x)), last: [] })
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "name": "signature",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "preview": "vite preview",
+    "ios": "npm run build && cap sync ios && cap open ios"
+  },
+  "overrides": {
+    "@stencil/react-output-target": {
+      "html-react-parser": "^6.1.14"
+    }
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/haptics": "^8.0.3",
+    "@capacitor/keyboard": "^8.0.7",
+    "@ionic/react": "^9.1.2",
+    "@ionic/react-router": "^9.1.2",
+    "ionicons": "^8.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.8",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "@capacitor/ios": "^8.7.2",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

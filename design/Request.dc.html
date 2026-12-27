@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Service request</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./kit.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="k" data-theme="{{theme}}" style="--c: var(--req); position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--bg); color: var(--ink)">
+<div class="scroll push">
+<main style="padding: 116px 16px 120px; display: flex; flex-direction: column; gap: 16px">
+<header class="brand" style="padding: 18px 20px 20px">
+<p class="num" style="font-size: 15px; line-height: 20px; font-weight: 600">ServiceNow request REQ0028114</p>
+<p class="num" style="font-size: 44px; line-height: 52px; font-weight: 700; letter-spacing: -0.8px">₹2,19,400</p>
+<h1 style="font-size: 20px; line-height: 26px; font-weight: 600">Laptop kit for new joiner</h1>
+<p style="font-size: 16px; line-height: 22px; margin-top: 2px">Meera Nair, Product engineering</p>
+</header>
+<section class="card" style="padding: 16px">
+<div style="display: flex; gap: 12px; align-items: center">
+<span class="tile" aria-hidden="true" style="width: 48px; height: 48px; border-radius: 24px; font-size: 17px; font-weight: 700">KD</span>
+<div><p style="font-size: 17px; line-height: 22px; font-weight: 600">For Kabir Das</p><p style="font-size: 15px; line-height: 20px; color: var(--ink2)">Joins Mon 11 Jan, Bengaluru office</p></div>
+</div>
+<p style="font-size: 16px; line-height: 23px; margin-top: 12px">Kabir builds the mobile app and needs a laptop that can run two simulators.</p>
+</section>
+<section><h2 class="sec">3 items</h2><div class="card" style="padding: 2px 16px">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 11px 0"><div><p style="font-size: 17px; line-height: 22px; font-weight: 600">Developer laptop, 14 inch</p><p style="font-size: 14px; line-height: 19px; color: var(--ink2)">In stock</p></div><p class="num" style="font-size: 17px; line-height: 22px; font-weight: 600">₹1,84,000</p></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line)"><div><p style="font-size: 17px; line-height: 22px; font-weight: 600">Monitor, 27 inch</p><p style="font-size: 14px; line-height: 19px; color: var(--ink2)">In stock</p></div><p class="num" style="font-size: 17px; line-height: 22px; font-weight: 600">₹22,500</p></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line)"><div><p style="font-size: 17px; line-height: 22px; font-weight: 600">Docking station</p><p style="font-size: 14px; line-height: 19px; color: var(--ink2)">Arrives in 5 days</p></div><p class="num" style="font-size: 17px; line-height: 22px; font-weight: 600">₹12,900</p></div>
+</div></section>
+<section class="card" style="padding: 6px 16px; font-size: 16px; line-height: 22px">
+<div style="display: flex; justify-content: space-between; padding: 11px 0"><span style="color: var(--ink2)">Needed by</span><span>Fri 8 Jan</span></div>
+<div style="display: flex; justify-content: space-between; padding: 11px 0; border-top: 1px solid var(--line)"><span style="color: var(--ink2)">Approve by</span><span>Thu 31 Dec</span></div>
+<div style="display: flex; justify-content: space-between; padding: 11px 0; border-top: 1px solid var(--line)"><span style="color: var(--ink2)">Cost centre</span><span>2205 Product</span></div>
+</section>
+<dc-import name="Chain" steps="{{steps}}" hint-size="358px,230px"></dc-import>
+</main>
+</div>
+<div class="edge"></div>
+<div class="edge-t"></div>
+<nav class="nav" aria-label="Approval">
+<a class="glass" href="Main.dc.html" aria-label="Back to inbox" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 5l-7 7 7 7"/></svg></a>
+<div class="glass" style="height: 44px; border-radius: 22px; padding: 0 4px; display: flex"><a href="Change.dc.html" aria-label="Previous approval" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14.500l7-7 7 7"/></svg></a><a href="Expense.dc.html" aria-label="Next approval" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9.500l7 7 7-7"/></svg></a></div>
+</nav>
+<div class="bar" style="position: absolute; left: 20px; right: 20px; bottom: 24px; display: flex; gap: 10px">
+<button class="glass" onClick="{{back}}" style="flex: 1; height: 56px; border-radius: 28px; text-align: center; font-size: 17px; font-weight: 600">Send back</button>
+<button class="glass-t" onClick="{{approve}}" style="flex: 1.500; height: 56px; border-radius: 28px; text-align: center; font-size: 17px; font-weight: 600">Approve</button>
+</div>
+<sc-if value="{{sheet}}" hint-placeholder-val="{{false}}"><div style="position: absolute; inset: 0; z-index: 5"><dc-import name="ActionSheet" mode="{{sheet}}" kind="request" who="Meera" what="₹2,19,400 for a laptop kit" after="IT fulfilment" reasons="{{reasons}}" next-href="Expense.dc.html" on-close="{{close}}" hint-size="390px,844px"></dc-import></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"sheet":{"editor":"enum","options":["none","approve","back","done"],"default":"none"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { sheet: null };
+componentDidUpdate(p) { if (p && p.visit !== this.props.visit) this.setState({ sheet: null }); }
+renderVals() {
+const s = this.state.sheet ?? this.props.sheet ?? 'none';
+return {
+theme: this.props.theme ?? 'light', sheet: s === 'none' ? '' : s,
+approve: () => this.setState({ sheet: 'approve' }), back: () => this.setState({ sheet: 'back' }), close: () => this.setState({ sheet: 'none' }),
+reasons: ['Cheaper option available', 'Not enough detail', 'Wrong cost centre', 'Something else'],
+steps: [['Meera Nair, hiring manager', 'Submitted on 26 Dec', 'done'], ['You', 'Due Thu 31 Dec', 'now'], ['IT fulfilment', 'Ships after you approve', 'next']]
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+/* Motion follows the finger and settles with a spring. docs/motion.md lists every movement and its haptic. */
+.glass, .navy, .btn, .leaf-btn, .browse button { transition: transform 0.45s var(--spring); }
+.filter { transition: transform 0.45s var(--spring), background-color 0.25s ease, color 0.25s ease; }
+:is(button.glass, button.navy, .btn, .leaf-btn, .filter, .browse button):active:not(:disabled) { transform: scale(0.95); transition-duration: 0.12s; }
+.bar .btn.glass:active { transform: scale(0.95); }
+
+/* Tab bar: the blue capsule slides, the chosen icon bounces */
+ion-tab-bar.tabs::after { transition: transform 0.4s cubic-bezier(0.3, 1.25, 0.5, 1); }
+ion-tab-bar.tabs { transition: opacity 0.2s ease, visibility 0.2s; }
+ion-tab-button.tab-selected svg { animation: bounce 0.5s ease-out; }
+@keyframes bounce { from { transform: scale(0.8); } 45% { transform: scale(1.16); } }
+
+/* Search: the round button widens into the field */
+.find form { animation: widen 0.45s var(--push); }
+@keyframes widen { from { clip-path: inset(0 0 0 calc(100% - 64px) round 32px); } to { clip-path: inset(-40px round 72px); } }
+
+/* A decided row collapses */
+.leave { display: grid; grid-template-rows: 0fr; opacity: 0; animation: leave 0.36s var(--push); }
+.leave .leave-clip { overflow: hidden; min-height: 0; }
+@keyframes leave { from { grid-template-rows: 1fr; opacity: 1; } }
+
+.plan-body { transition: grid-template-rows 0.35s var(--push); } .plan svg { transition: transform 0.35s var(--push); }
+.scan { animation: scan 0.45s ease-in-out infinite alternate; } @keyframes scan { to { transform: scale(1.18); opacity: 0.55; } }
+.pop, .result-mark, .pick[aria-pressed="true"] .check { animation: pop 0.5s var(--spring); } @keyframes pop { from { transform: scale(0.4); } }
+.draw path { stroke-dasharray: 60; animation: draw 0.7s 0.12s ease-out backwards; } @keyframes draw { from { stroke-dashoffset: 60; } }
+
+/* App mark */
+.mark { display: block; overflow: visible; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.mark path { stroke-dasharray: 1.001; stroke-dashoffset: 0; }
+
+/* Pull to refresh: the line follows the finger, runs while loading, then fills */
+ion-refresher.refresh { z-index: 2; height: 40px; top: 2px; display: flex; justify-content: center; color: var(--tint); opacity: min(1, calc(var(--p, 0) * 5)); }
+.refresh .mark-leaf { stroke-dashoffset: clamp(0, calc(1 - var(--p, 0) / 0.75), 1); }
+.refresh .mark-tick { stroke-dashoffset: clamp(0, calc((1 - var(--p, 0)) / 0.25), 1); opacity: min(1, max(0, calc(var(--p, 0) * 20 - 15))); }
+.refresh.loading { opacity: 1; } .refresh.loading .mark-leaf { stroke-dasharray: 0.42 0.58; stroke-dashoffset: 0; animation: run 0.85s linear infinite; } .refresh.loading .mark-tick { opacity: 0; }
+@keyframes run { to { stroke-dashoffset: -1; } }
+.refresh.done { opacity: 1; } .refresh.done .mark { animation: pop 0.45s var(--spring); } .refresh.done path { stroke-dashoffset: 0; } .refresh.done .mark-leaf { fill: var(--tint); } .refresh.done .mark-tick { opacity: 1; stroke: var(--on-tint); animation: tick 0.35s 0.08s ease-out backwards; }
+@keyframes tick { from { stroke-dashoffset: 1; } }
+
+/* Launch: draw, fill, then open into the inbox */
+.splash { position: fixed; inset: 0; z-index: 30000; display: grid; place-items: center; background: #00416b; color: #fff; pointer-events: none; animation: splash 1.75s linear forwards; }
+.splash .mark { animation: open 1.75s linear forwards; }
+.splash .mark-leaf { fill: #0075cf; animation: tick 0.7s 0.1s cubic-bezier(0.6, 0, 0.2, 1) backwards, fill 0.3s 0.8s ease-out backwards; }
+.splash .mark-tick { animation: tick 0.35s 0.72s ease-out backwards, hide 0.72s step-end; }
+@keyframes splash { 0%, 74% { opacity: 1; animation-timing-function: ease-in; } 100% { opacity: 0; } }
+@keyframes open { 0%, 48% { transform: scale(1); animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); } 62% { transform: scale(0.88); opacity: 1; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5); } 84%, 100% { transform: scale(3.4); opacity: 0; } }
+@keyframes fill { from { fill: transparent; } } @keyframes hide { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-transparency: reduce) { .glass, ion-modal.sheet::part(content), ion-toast.toast::part(container) { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } .navy, ion-tab-bar.tabs::before, .tab-search { background: var(--iff-navy); } }

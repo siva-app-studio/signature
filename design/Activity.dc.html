@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Activity</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./kit.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="k" data-theme="{{theme}}" style="position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--bg); color: var(--ink)">
+<div class="scroll">
+<header style="padding: 72px 20px 16px">
+<h1 style="font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.4px; color: var(--ink)">Activity</h1>
+<p style="font-size: 17px; line-height: 24px; color: var(--ink2)">Your decisions and what happened next</p>
+</header>
+<main style="padding: 0 16px 120px; display: flex; flex-direction: column; gap: 20px">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="2">
+<section><h2 class="sec">{{d.name}}</h2><div class="card" style="padding: 0 16px">
+<sc-for list="{{d.items}}" as="i" hint-placeholder-count="3">
+<div style="--c: {{i.c}}; display: flex; gap: 12px; padding: 12px 0; border-top: {{i.rule}}">
+<span class="tile" style="width: 40px; height: 40px; border-radius: 20px"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{i.icon}}"/></svg></span>
+<div style="flex: 1; min-width: 0"><p style="font-size: 17px; line-height: 22px; font-weight: 600">{{i.title}}</p><p style="font-size: 15px; line-height: 20px; color: var(--ink2)">{{i.note}}</p></div>
+<p class="num" style="font-size: 15px; line-height: 22px; color: var(--ink2)">{{i.time}}</p>
+</div>
+</sc-for>
+</div></section>
+</sc-for>
+</main>
+</div>
+<div class="edge"></div>
+<div class="edge-t" style="height: 64px"></div>
+<sc-if value="{{ownBar}}" hint-placeholder-val="{{true}}"><div style="position: absolute; left: 0; bottom: 0; width: 390px"><dc-import name="TabBar" active="activity" on-search="{{openSearch}}" hint-size="390px,84px"></dc-import></div></sc-if>
+<sc-if value="{{searching}}" hint-placeholder-val="{{false}}"><div style="position: absolute; inset: 0; z-index: 5"><dc-import name="Search" tab="activity" theme="{{theme}}" on-close="{{closeSearch}}" hint-size="390px,844px"></dc-import></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { searching: false };
+renderVals() {
+const K = { ok: ['var(--ok)', 'M3 8.500l3.500 3.500L13 4.500'], back: ['var(--warn)', 'M6 3L2.500 6.500 6 10M3 6.500h6.500a3.300 3.300 0 010 6.500H7'], no: ['var(--danger)', 'M4 4l8 8M12 4l-8 8'] };
+const mk = ([k, title, note, time], n) => ({ c: K[k][0], icon: K[k][1], title, note, time, rule: n ? '1px solid var(--line)' : 'none' });
+return { ownBar: !this.props.bare, theme: this.props.theme ?? 'light', searching: this.state.searching, openSearch: () => this.setState({ searching: true }), closeSearch: () => this.setState({ searching: false }), days: [
+{ name: 'Today', items: [['ok', 'Sales kickoff travel', 'Approved, now with finance', '09:12'], ['back', 'Client gifts', 'Sent back, receipt missing', '08:55']].map(mk) },
+{ name: 'Thursday 24 December', items: [['ok', 'Patch mail servers', 'Approved, change completed', '17:40'], ['ok', 'Design software, 5 seats', 'Approved, delivered', '16:05'], ['no', 'Firewall rule change', 'Rejected, no backout plan', '11:30'], ['ok', 'Team lunch', 'Approved, paid', '10:18']].map(mk) }
+] };
+}
+}
+</script>
+</body>
+</html>

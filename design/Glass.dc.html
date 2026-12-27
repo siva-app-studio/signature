@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glass material</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./kit.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="k" style="width: 1280px; min-height: 1140px; background: var(--card); padding: 56px; display: flex; flex-direction: column; gap: 32px">
+<div><h1 style="font-size: 44px; line-height: 52px; font-weight: 700; letter-spacing: -0.8px">Glass material</h1><p style="font-size: 20px; line-height: 28px; color: var(--ink2)">Glass is for controls that float. Everything you read sits on a solid card.</p></div>
+<section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<sc-for list="{{samples}}" as="s" hint-placeholder-count="4">
+<div>
+<div data-theme="{{s.theme}}" class="brand" style="height: 190px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center">
+<div aria-hidden="true" style="position: absolute; left: 36px; right: 46%; top: 24px; bottom: 24px; border-radius: 20px; background: {{s.back}}; color: var(--ink); padding: 14px 20px; display: flex; flex-direction: column; justify-content: space-between; font-size: 17px; font-weight: 600"><span>{{s.l1}}</span><span>{{s.l2}}</span><span>{{s.l3}}</span></div>
+<div class="{{s.cls}}" style="position: relative; height: 64px; padding: 0 36px; border-radius: 32px; display: flex; align-items: center; font-size: 19px; font-weight: 600; {{s.extra}}">{{s.name}}</div>
+</div>
+<p style="font-size: 17px; line-height: 23px; font-weight: 600; margin-top: 10px">{{s.use}}</p>
+<p style="font-size: 15px; line-height: 21px; color: var(--ink2); font-family: ui-monospace, 'SF Mono', Menlo, monospace">{{s.code}}</p>
+</div>
+</sc-for>
+</section>
+<section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; font-size: 17px; line-height: 24px">
+<div><h2 style="font-size: 20px; line-height: 26px; margin-bottom: 6px">One tinted button</h2><p>Only the main button is IFF blue: Approve on a screen, or the confirm button in a sheet.</p></div>
+<div><h2 style="font-size: 20px; line-height: 26px; margin-bottom: 6px">Never stack glass</h2><p>Items on a glass bar are plain. The tab bar is navy glass, and its selected tab is a solid IFF blue capsule.</p></div>
+<div><h2 style="font-size: 20px; line-height: 26px; margin-bottom: 6px">Let content pass under</h2><p>Lists scroll beneath the bottom bar and soften at the edge, so the bar stays readable.</p></div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1140}}'>
+class Component extends DCLogic {
+renderVals() {
+const list = { back: 'var(--card)', l1: 'Return flight', l2: 'Hotel, 3 nights', l3: 'Client dinner', extra: '' };
+const none = { back: 'transparent', l1: '', l2: '', l3: '', extra: '' };
+return { samples: [
+{ ...list, theme: 'light', f: '#00416B', cls: 'glass', name: 'Regular', use: 'Send back, Select, toast', code: '.glassEffect(.regular)' },
+{ ...list, theme: 'dark', f: '#00416B', cls: 'glass', name: 'Regular, dark', use: 'The same controls in the dark theme', code: '.glassEffect(.regular)' },
+{ ...none, theme: 'light', f: '#00416B', cls: 'glass', name: 'Over the IFF card', use: 'Back, Previous and Next as the page scrolls', code: '.buttonStyle(.glass)' },
+{ ...list, theme: 'light', f: '#00416B', cls: 'glass-t', name: 'Tinted', use: 'The main action only', code: '.buttonStyle(.glassProminent)' },
+{ ...list, theme: 'light', f: '#00416B', cls: '', name: 'Reduce Transparency', extra: 'background: var(--card); color: var(--ink); box-shadow: var(--g-shadow)', use: 'Solid bar when the person turns glass off', code: 'accessibilityReduceTransparency' },
+{ ...list, theme: 'light', f: '#00416B', cls: '', name: 'Increase Contrast', extra: 'background: var(--card); color: var(--ink); border: 2px solid var(--ink)', use: 'Solid bar with a full outline', code: 'colorSchemeContrast == .increased' }
+] };
+}
+}
+</script>
+</body>
+</html>

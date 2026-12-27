@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Approvals app prototype</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./kit.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div ref="{{root}}" class="k app {{stillCls}}" data-theme="{{theme}}" style="position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--bg); color: var(--ink)">
+<div class="layer" data-page="root">
+<div class="tabpage {{onInbox}}" data-tab="inbox"><dc-import name="Main" theme="{{theme}}" bare="{{ true }}" on-selecting="{{selecting}}" on-gone="{{setGone}}" hint-size="390px,844px"></dc-import></div>
+<div class="tabpage {{onActivity}}" data-tab="activity"><dc-import name="Activity" theme="{{theme}}" bare="{{ true }}" hint-size="390px,844px"></dc-import></div>
+<div class="tabpage {{onDelegate}}" data-tab="delegate"><dc-import name="Delegate" theme="{{theme}}" bare="{{ true }}" hint-size="390px,844px"></dc-import></div>
+<div class="refresh"><svg class="mark" width="36" height="36" viewBox="0 0 48 48" stroke-width="4" aria-hidden="true"><path class="m1" pathLength="1" d="M5 40V25A20 20 0 0 1 25 5H40A3 3 0 0 1 43 8V23A20 20 0 0 1 23 43H8A3 3 0 0 1 5 40Z"/><path class="m2" pathLength="1" d="M15 25l7 7 12-14"/></svg></div>
+<div class="tabbar" style="visibility: {{barVis}}"><dc-import name="TabBar" active="{{tab}}" on-search="{{openSearch}}" hint-size="390px,84px"></dc-import></div>
+<sc-if value="{{searching}}" hint-placeholder-val="{{false}}"><div class="over"><dc-import name="Search" tab="{{tab}}" theme="{{theme}}" gone="{{gone}}" on-close="{{closeSearch}}" hint-size="390px,844px"></dc-import></div></sc-if>
+<div class="dim"></div>
+</div>
+<div class="page" data-page="Expense"><dc-import name="Expense" theme="{{theme}}" visit="{{vExpense}}" hint-size="390px,844px"></dc-import></div>
+<div class="page" data-page="Change"><dc-import name="Change" theme="{{theme}}" visit="{{vChange}}" hint-size="390px,844px"></dc-import></div>
+<div class="page" data-page="Request"><dc-import name="Request" theme="{{theme}}" visit="{{vRequest}}" hint-size="390px,844px"></dc-import></div>
+<div style="display: none"><dc-import name="Search" hint-size="1px,1px"></dc-import><dc-import name="ActionSheet" hint-size="1px,1px"></dc-import></div>
+<p role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">{{status}}</p>
+<div class="splash {{splashCls}}" aria-hidden="true"><svg class="mark" width="104" height="104" viewBox="0 0 48 48" stroke-width="2.600"><path class="m1" pathLength="1" d="M5 40V25A20 20 0 0 1 25 5H40A3 3 0 0 1 43 8V23A20 20 0 0 1 23 43H8A3 3 0 0 1 5 40Z"/><path class="m2" pathLength="1" d="M15 25l7 7 12-14"/></svg></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"still":{"editor":"enum","options":["none","launch","refresh"],"default":"none"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { tab: 'inbox', selecting: false, visits: {}, status: '', searching: false, gone: [] };
+openSearch = () => { if (!this.busy) this.setState({ searching: true }); };
+closeSearch = () => this.setState({ searching: false });
+setGone = (gone) => this.setState({ gone });
+root = (el) => { this.el = el; };
+selecting = (on) => this.setState({ selecting: on });
+$ = (name) => this.el.querySelector('[data-page="' + name + '"]');
+put(el, vars) { for (const k in vars) el.style.setProperty('--' + k, k === 'x' || k === 'y' || k === 'pull' ? vars[k] + 'px' : vars[k]); }
+anim(on, dur) { this.el.style.setProperty('--dur', (dur || 0.5) + 's'); void this.el.offsetWidth; this.el.classList.toggle('anim', on); void this.el.offsetWidth; }
+
+componentDidMount() {
+const el = this.el;
+if (!el) return;
+if (this.props.still === 'refresh') { this.put(el, { pull: 64, p: 0.62 }); return; }
+if (this.props.still === 'launch') return;
+// Links to other screens become moves inside this one
+const wire = () => el.querySelectorAll('a[href$=".dc.html"]').forEach((a) => { a.dataset.go = a.getAttribute('href').replace('.dc.html', ''); a.setAttribute('href', '#' + a.dataset.go); });
+wire();
+this.mo = new MutationObserver(wire);
+this.mo.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ['href'] });
+el.addEventListener('click', (e) => { if (this.moved) { this.moved = false; e.preventDefault(); e.stopPropagation(); } }, true);
+el.addEventListener('click', (e) => {
+const a = e.target.closest('a[data-go]');
+if (!a) return;
+e.preventDefault();
+this.tap(a);
+});
+el.addEventListener('dragstart', (e) => e.preventDefault());
+el.addEventListener('pointerdown', (e) => this.down(e));
+el.addEventListener('pointermove', (e) => this.move(e));
+el.addEventListener('pointerup', (e) => this.up(e));
+el.addEventListener('pointercancel', () => this.up(null));
+el.addEventListener('touchstart', (e) => { if (e.touches.length === 1) this.pullStart(e.target, e.touches[0]); }, { passive: true });
+el.addEventListener('touchmove', (e) => { if (this.pullMove(e.touches[0]) && e.cancelable) e.preventDefault(); }, { passive: false });
+el.addEventListener('touchend', () => this.pullEnd());
+el.addEventListener('touchcancel', () => this.pullEnd());
+el.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
+}
+componentWillUnmount() { if (this.mo) this.mo.disconnect(); [this.t, this.w, this.r].forEach(clearTimeout); }
+
+tap(a) {
+if (this.busy) { this.next = a; return; }
+const go = a.dataset.go, tabs = { Main: 'inbox', Activity: 'activity', Delegate: 'delegate' };
+const sheet = a.closest('[role="dialog"]');
+if (sheet) {
+// The sheet leaves first, then the screen moves
+this.busy = true;
+const x = sheet.parentElement.querySelector('button[aria-label="Close"]');
+if (x) x.click();
+this.t = setTimeout(() => { this.busy = false; go === 'Main' ? this.pop() : this.swap(go, 1); }, 300);
+return;
+}
+if (this.cur) return go === 'Main' ? this.pop() : this.swap(go, a.getAttribute('aria-label') === 'Previous approval' ? -1 : 1);
+if (!tabs[go]) return this.push(go, a);
+if (tabs[go] !== this.state.tab) return this.setState({ tab: tabs[go] });
+const s = this.scroller();
+if (s) s.scrollTo({ top: 0, behavior: 'smooth' });
+}
+scroller() { return this.el.querySelector('.tabpage.on .scroll'); }
+after(fn, ms) {
+this.busy = true;
+clearTimeout(this.t);
+this.t = setTimeout(() => { fn(); this.busy = false; this.anim(false); const n = this.next; this.next = null; if (n && n.isConnected) this.tap(n); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms || 520);
+}
+rest(name) {
+const p = this.$(name), s = p.querySelector('.scroll');
+p.style.visibility = 'hidden';
+this.put(p, { x: 390, y: 0, o: 0 });
+if (s) s.scrollTop = 0;
+this.setState({ visits: { ...this.state.visits, [name]: (this.state.visits[name] || 0) + 1 } });
+}
+push(name, a) {
+const p = this.$(name), root = this.$('root');
+if (!p) return;
+this.cur = name;
+if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+this.row = a.closest('.press');
+if (this.row) this.row.setAttribute('data-sel', '');
+this.anim(false);
+p.style.visibility = 'visible';
+this.put(p, { x: 390, y: 0, o: 0 });
+this.anim(true);
+this.put(p, { x: 0, o: 1 });
+this.put(root, { x: -117, o: 0, dim: 0.12 });
+this.after(() => { root.style.visibility = 'hidden'; const b = p.querySelector('.nav a'); if (b) b.focus({ preventScroll: true }); });
+}
+pop(dur) {
+const name = this.cur, p = this.$(name), root = this.$('root'), row = this.row;
+this.cur = null;
+root.style.visibility = 'visible';
+this.anim(true, dur);
+this.put(p, { x: 390, o: 0 });
+this.put(root, { x: 0, o: 1, dim: 0 });
+this.after(() => { this.rest(name); if (row && row.isConnected) { row.focus({ preventScroll: true }); row.removeAttribute('data-sel'); } this.row = null; }, (dur || 0.5) * 1000 + 20);
+}
+swap(name, dir) {
+const old = this.cur, a = this.$(old), b = this.$(name);
+if (!b || name === old) return;
+this.cur = name;
+this.anim(false);
+b.style.visibility = 'visible';
+b.style.zIndex = 2;
+this.put(b, { x: 0, y: 844 * dir, o: 1 });
+this.put(a, { o: 0 });
+this.anim(true);
+this.put(b, { y: 0 });
+this.put(a, { y: -844 * dir });
+this.after(() => { this.rest(old); b.style.zIndex = ''; });
+}
+
+// Swipe back from anywhere on a detail screen
+scale() { return 390 / this.el.getBoundingClientRect().width; }
+down(e) {
+this.moved = false;
+this.g = null;
+if (e.pointerType === 'mouse' && e.button) return;
+if (this.busy) return;
+if (this.cur) { if (!e.target.closest('.scrim, textarea')) this.g = { x: e.clientX, y: e.clientY, k: this.scale(), last: e.clientX, time: e.timeStamp, v: 0, at: 0 }; }
+else if (e.pointerType === 'mouse') this.pullStart(e.target, e);
+}
+move(e) {
+if (e.pointerType === 'mouse' && this.pull) { this.pullMove(e); return; }
+const g = this.g;
+if (!g) return;
+const dx = (e.clientX - g.x) * g.k, dy = (e.clientY - g.y) * g.k, root = this.$('root'), p = this.$(this.cur);
+if (!g.on) {
+if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+if (dx < Math.abs(dy)) { this.g = null; return; }
+g.on = true;
+g.from = dx;
+this.moved = true;
+this.el.setPointerCapture(e.pointerId);
+root.style.visibility = 'visible';
+this.anim(false);
+}
+if (e.timeStamp > g.time) { g.v = 0.6 * g.v + 0.4 * (e.clientX - g.last) * g.k / (e.timeStamp - g.time); g.last = e.clientX; g.time = e.timeStamp; }
+g.at = Math.min(390, Math.max(0, dx - g.from));
+const q = g.at / 390;
+this.put(p, { x: g.at, o: 1 - q });
+this.put(root, { x: -117 * (1 - q), o: q, dim: 0.12 * (1 - q) });
+}
+up(e) {
+if (this.pull && (!e || e.pointerType === 'mouse')) this.pullEnd();
+const g = this.g;
+this.g = null;
+if (!g || !g.on) return;
+if (e && e.timeStamp - g.time > 90) g.v = 0;
+if (e && (g.v > 0.45 || (g.at > 195 && g.v > -0.2))) return this.pop(Math.max(0.24, 0.42 * (1 - g.at / 390) + 0.1));
+this.anim(true, 0.35);
+this.put(this.$(this.cur), { x: 0, o: 1 });
+this.put(this.$('root'), { x: -117, o: 0, dim: 0.12 });
+this.after(() => { this.$('root').style.visibility = 'hidden'; }, 370);
+}
+
+// Pull to refresh on Inbox and Activity
+pullStart(target, at) {
+this.pull = null;
+if (this.cur || this.busy || this.loading || this.state.selecting || this.state.tab === 'delegate') return;
+const s = this.scroller();
+if (s && s.contains(target) && s.scrollTop <= 0) this.pull = { x: at.clientX, y: at.clientY, k: this.scale(), at: 0 };
+}
+pullMove(at) {
+const p = this.pull;
+if (!p || !at) return false;
+const dx = (at.clientX - p.x) * p.k, dy = (at.clientY - p.y) * p.k;
+if (!p.on) {
+if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return false;
+if (dy < Math.abs(dx)) { this.pull = null; return false; }
+p.on = true;
+p.from = dy;
+this.moved = true;
+this.el.classList.remove('settle', 'done');
+}
+this.stretch(Math.max(0, dy - p.from));
+return true;
+}
+stretch(d) {
+const pull = 150 * (1 - 1 / (d * 0.55 / 150 + 1));
+this.pull.at = pull;
+this.put(this.el, { pull, p: Math.min(1, pull / 64) });
+}
+pullEnd() {
+const p = this.pull;
+this.pull = null;
+if (!p || !p.on) return;
+this.el.classList.add('settle');
+if (p.at < 64) return this.put(this.el, { pull: 0, p: 0 });
+this.loading = true;
+this.el.classList.add('loading');
+this.put(this.el, { pull: 64, p: 1 });
+this.setState({ status: 'Refreshing' });
+this.r = setTimeout(() => {
+this.el.classList.remove('loading');
+this.el.classList.add('done');
+this.setState({ status: 'Up to date' });
+this.r = setTimeout(() => {
+this.put(this.el, { pull: 0, p: 0 });
+this.r = setTimeout(() => { this.el.classList.remove('settle', 'done'); this.loading = false; }, 520);
+}, 620);
+}, 1700);
+}
+wheel(e) {
+const s = this.scroller();
+if (this.cur || !s || !s.contains(e.target) || s.scrollTop > 0 || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+if (this.loading || this.quiet) { clearTimeout(this.w); this.quiet = true; this.w = setTimeout(() => { this.quiet = false; }, 160); return; }
+if (e.deltaY >= 0 && !this.pull) return;
+if (!this.pull) { this.pullStart(e.target, e); if (!this.pull) return; Object.assign(this.pull, { on: true, sum: 0 }); this.el.classList.remove('settle', 'done'); }
+e.preventDefault();
+this.pull.sum = Math.max(0, this.pull.sum - e.deltaY);
+this.stretch(this.pull.sum);
+clearTimeout(this.w);
+this.w = setTimeout(() => { this.quiet = true; this.w = setTimeout(() => { this.quiet = false; }, 160); this.pullEnd(); }, 110);
+}
+
+renderVals() {
+const s = this.state, on = (k) => s.tab === k ? 'on' : '', still = this.props.still ?? 'none', v = (k) => s.visits[k] || 0;
+return { root: this.root, theme: this.props.theme ?? 'light', selecting: this.selecting, setGone: this.setGone, gone: s.gone, searching: s.searching, openSearch: this.openSearch, closeSearch: this.closeSearch, tab: s.tab, status: s.status,
+onInbox: on('inbox'), onActivity: on('activity'), onDelegate: on('delegate'), barVis: s.selecting ? 'hidden' : 'inherit',
+vExpense: v('Expense'), vChange: v('Change'), vRequest: v('Request'),
+stillCls: still === 'none' ? '' : 'still', splashCls: still === 'launch' ? 'still' : '' };
+}
+}
+</script>
+</body>
+</html>
