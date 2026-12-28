@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Hotel master key</title>
+<meta name="description" content="An illustrated, clickable story that explains SAP GRC emergency access, also called firefighter access, as a hotel master key. Six night-time hotel scenes show the problem, the owner's approval, the key and register, the filmed doors and the morning check. The last scene lets you choose what the film shows. A picture book style explainer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Yeseva+One&display=swap">
+<style>
+:root{color-scheme:dark;--night:#2a1838;--deep:#1c0f28;--rose:#d9604f;--gold:#ffd23f;--ink:#fff4ea;--soft:#dcc6d8}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--night);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:auto;padding-block:clamp(16px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(24px,3vw,32px);color:var(--ink);margin-bottom:16px}
+h2{font-size:clamp(30px,4.2vw,46px);text-wrap:balance}
+p{margin:0}
+button{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:none;border:2px solid #7c5f88;border-radius:26px;min-height:48px;padding:0 22px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+.go{background:var(--gold);border-color:var(--gold);color:#2a1838}
+.play{display:grid;gap:22px clamp(24px,3.5vw,48px);align-items:center}
+.stage{display:block;width:100%;aspect-ratio:4/3;border-radius:22px;background:var(--deep)}
+.say{display:flex;flex-direction:column;gap:16px}
+.hotel{font-size:20px;line-height:1.45}
+.sap{background:#fff4ea;color:#2a1838;border-radius:16px;padding:14px 18px}
+.sap b{display:block;color:#a8321f}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pips{display:flex;gap:4px;margin-inline:auto 0}
+.pips button{border:0;padding:0;width:26px;min-height:44px;display:grid;place-items:center}
+.pips i{width:12px;height:12px;border-radius:6px;background:#7c5f88}
+.pips [aria-current] i{background:var(--gold);width:22px}
+.pick[aria-pressed=true]{background:#fff4ea;color:#2a1838;border-color:#fff4ea}
+.match{background:var(--rose);color:#240c10}
+.match h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:20px}
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px 18px}
+.pairs button{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;border:0;border-radius:16px;padding:8px;color:#240c10;text-align:left;font-weight:400;line-height:1.35}
+.pairs svg{display:block;width:100%;max-width:150px;aspect-ratio:1;margin-bottom:8px}
+.pairs b{display:block;font-size:18px}
+.note{margin-top:22px;max-width:62ch}
+@media(min-width:880px){.play{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.blink{animation:b 1.2s steps(2,jump-none) infinite}.knock{animation:k .35s ease-in-out infinite alternate}}
+@keyframes b{to{opacity:.15}}@keyframes k{to{transform:translateX(5px)}}
+</style>
+</head>
+<body>
+<main>
+<div class="wrap">
+<h1>Firefighter access, told as a hotel story</h1>
+<div class="play">
+<svg class="stage" id="stage" viewBox="40 30 1120 840" role="img" aria-label="The hotel at night"></svg>
+<div class="say">
+<div aria-live="polite" style="display:contents"><h2 id="t"></h2><p class="hotel" id="h"></p></div>
+<div class="row" id="film" hidden><button class="pick" id="clipA">Only room 204</button><button class="pick" id="clipB">204 and the cash room</button></div>
+<p class="sap"><b>In SAP GRC</b><span id="s"></span></p>
+<div class="row"><button id="back">Back</button><button class="go" id="next">Next</button><div class="pips" id="pips"></div></div>
+</div>
+</div>
+</div>
+<section class="match"><div class="wrap">
+<h2>Who is who, and what is what</h2>
+<div class="pairs" id="pairs"></div>
+<p class="note">This story shows the ID-based setup, where you borrow a separate firefighter ID. In the role-based setup, the extra access is added to your own account instead.</p>
+</div></section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=(x,y,w,h,f,r=0,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const T=(x,y,s,f,t,a='middle')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="${a}" font-family="Figtree,sans-serif" font-weight="700">${t}</text>`;
+const on=(steps,html)=>`<g data-on="${steps}">${html}</g>`;
+// A person standing with feet at x,y. l and r are hand positions from the feet.
+const person=(x,y,o)=>{
+  const arm=(sx,h)=>`<path d="M${sx} -90 Q${(sx+h[0])/2+(sx<0?-9:9)} ${(-90+h[1])/2+8} ${h[0]} ${h[1]}" fill="none" stroke="${o.top}" stroke-width="13" stroke-linecap="round"/>${C(h[0],h[1],7,o.skin)}`;
+  return `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="1" rx="30" ry="5" fill="#000" opacity=".22"/>
+  ${R(-17,-50,15,48,o.leg,5)}${R(2,-50,15,48,o.leg,5)}${R(-20,-8,19,9,'#1c0f28',4)}${R(1,-8,19,9,'#1c0f28',4)}
+  ${arm(-19,o.l||[-28,-48])}
+  <path d="M-23 -82Q-23 -101 0 -101T23 -82L21 -44H-21Z" fill="${o.top}"/><path d="M6 -101Q23 -100 23 -82L21 -44H8Z" fill="#000" opacity=".13"/>
+  ${o.extra||''}${R(-6,-110,12,13,o.skin,4)}${C(0,-125,19,o.skin)}
+  <path d="${o.long?'M-21 -104Q-27 -149 0 -148T21 -104L15 -108Q18 -128 6 -134Q-10 -130 -15 -122Q-14 -110 -16 -105Z':'M-20 -124Q-22 -148 0 -147T20 -124Q14 -135 2 -135T-20 -124Z'}" fill="${o.hair}"/>
+  ${C(-7,-124,2.4,'#1c0f28')}${C(7,-124,2.4,'#1c0f28')}<path d="${o.sad?'M-6 -112Q0 -118 6 -112':'M-6 -116Q0 -110 6 -116'}" fill="none" stroke="#1c0f28" stroke-width="2.4" stroke-linecap="round"/>
+  ${arm(19,o.r||[28,-48])}</g>`};
+const ravi=o=>({skin:'#b9784e',hair:'#1c0f28',top:'#2f7f86',leg:'#23364f',extra:`<path d="M-5 -100L0 -92L5 -100L3 -70L0 -64L-3 -70Z" fill="#ffd23f"/>`,...o});
+const guest={skin:'#eeb48c',hair:'#8b3f22',top:'#f2ead9',leg:'#8fa7c9'};
+const owner={skin:'#9c6240',hair:'#e9e2ee',long:1,top:'#8c3b73',leg:'#4b2450'};
+const guard={skin:'#d79a6d',hair:'#3a2018',long:1,top:'#34538c',leg:'#22304f',extra:`<path d="M9 -86l6 3v6q-1 6 -6 8q-5 -2 -6 -8v-6z" fill="#ffd23f"/>`};
+const key=(x,y,s=1,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><circle r="11" fill="none" stroke="#ffd23f" stroke-width="6"/><path d="M11 0H42M32 0v10M40 0v12" stroke="#ffd23f" stroke-width="6" stroke-linecap="round" fill="none"/><circle r="5" fill="#1c0f28"/><circle r="2.4" fill="#ff5a4f"/></g>`;
+const card=(x,y,c)=>`<g transform="translate(${x} ${y}) rotate(-12)">${R(-11,-7,22,15,c,3)}${R(-11,-3,22,3,'#1c0f28')}</g>`;
+const bubble=(x,y,w,t,tip)=>`<path d="M${tip[0]-9} ${y+38}L${tip[0]} ${tip[1]}L${tip[0]+11} ${y+38}Z" fill="#fff4ea"/>${R(x,y,w,42,'#fff4ea',14)}${T(x+w/2,y+28,19,'#2a1838',t)}`;
+const bed=(x,y,c)=>R(x,y-62,12,62,'#6b3a2a',4)+R(x+6,y-32,112,24,c,6)+R(x+12,y-46,36,18,'#fff4ea',7)+R(x+4,y-12,116,12,'#6b3a2a',3);
+const lamp=(x,y)=>`<path d="M${x-52} ${y+92}L${x-15} ${y+16}H${x+15}L${x+52} ${y+92}Z" fill="#ffe9a8" opacity=".25"/><path d="M${x} ${y-14}V${y}" stroke="#3c2233" stroke-width="3"/><path d="M${x-17} ${y+18}Q${x} ${y-16} ${x+17} ${y+18}Z" fill="#ffd98a"/>`;
+const door=(x,y,open,label)=>R(x-4,y-134,58,134,'#5b2c23',3)+(open?R(x,y-130,50,130,'#ffe9a8')+`<path d="M${x} ${y-130}L${x-24} ${y-116}V${y+8}L${x} ${y}Z" fill="#8a4a33"/>`:R(x,y-130,50,130,'#a65f3f',2)+R(x+8,y-120,34,46,'#8a4a33',3)+R(x+8,y-64,34,50,'#8a4a33',3)+C(x+42,y-64,4,'#ffd23f'))+R(x+5,y-164,40,24,'#fff4ea',5)+T(x+25,y-146,17,'#2a1838',label);
+
+let stars='';for(let i=0;i<46;i++)stars+=C((i*197)%1200,(i*83)%210,i%5?1.6:3,'#fff4ea');
+const F1=450,F0=770;
+$('stage').innerHTML=`
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#241238"/><stop offset="1" stop-color="#6b2f5c"/></linearGradient><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#5f4f93"/><stop offset="1" stop-color="#ffa07a"/></linearGradient></defs>
+${on('0 1 2 3 4',R(-400,-300,2000,1300,'url(#sky)')+stars+C(1090,95,42,'#fff0c9')+C(1074,86,36,'#3a1c48'))}
+${on('5',R(-400,-300,2000,1300,'url(#dawn)')+C(1090,150,52,'#ffe08a'))}
+<path d="M-400 700Q-100 600 60 690T500 640T900 680T1600 620V1000H-400Z" fill="#3a1c48"/>
+${R(-400,F0+8,2000,300,'#1c0f28')}${R(-400,F0+8,2000,10,'#54304f')}
+${R(96,150,1008,F0-140,'#d9604f',6)}${R(1060,150,44,F0-140,'#b8483b')}${R(80,134,1040,24,'#8e2f2b',6)}
+${R(440,70,320,64,'#fff4ea',12)}<text x="600" y="114" text-anchor="middle" font-family="Yeseva One,Georgia,serif" font-size="38" fill="#a8321f">Hotel GRC</text>
+${R(120,176,960,F1-176,'#3c2233')}${R(120,486,960,F0-486,'#3c2233')}
+${R(128,184,264,F1-184,'#5f9c98')}${R(400,184,144,F1-184,'#f0c79a')}${R(552,184,212,F1-184,'#7f86bd')}${R(772,184,300,F1-184,'#94586f')}
+${R(128,494,300,F0-494,'#58708f')}${R(436,494,352,F0-494,'#f0b27a')}${R(796,494,276,F0-494,'#a35d8a')}
+${[[128,264],[400,144],[552,212],[772,300]].map(a=>R(a[0],F1-10,a[1],10,'#5b2c23')).join('')}${[[128,300],[436,352],[796,276]].map(a=>R(a[0],F0-10,a[1],10,'#5b2c23')).join('')}
+${lamp(230,200)}${lamp(655,200)}${lamp(610,510)}${lamp(935,510)}
+${bed(140,F1-10,'#d9604f')}${bed(560,F1-10,'#ffd98a')}
+${R(268,226,62,62,'#241238',4)}<path d="M299 226v62M268 257h62" stroke="#fff4ea" stroke-width="5"/>
+${R(960,F1-120,92,110,'#4a5564',8)}${R(970,F1-110,72,90,'#6a7787',6)}${C(1006,F1-65,18,'#2b3440')}${C(1006,F1-65,8,'#ffd23f')}
+${[0,1,2,3].map(i=>R(784+i*36,F1-22-(i%3)*10,30,12+(i%3)*10,'#7fae6d',3)).join('')}${R(800,204,136,30,'#fff4ea',6)}${T(868,226,19,'#2a1838','Cash room')}
+${on('0 1 2 3 5',door(368,F1-10,0,'204'))}${on('4',door(368,F1-10,1,'204'))}${door(496,F1-10,0,'205')}
+${on('0',person(642,F1-10,{skin:'#8d5a3c',hair:'#1c0f28',long:1,top:'#e8f0ee',leg:'#4f7a78',r:[34,-72]})+card(680,F1-84,'#5fd0c5')+person(890,F1-10,{skin:'#e5a77c',hair:'#4a2a1c',top:'#3c6b52',leg:'#2b3440',r:[34,-72]})+card(928,F1-84,'#ff9d7a')+person(240,F1-10,guest))}
+${on('1 2 3',`<g class="knock">${person(318,F1-10,{...guest,sad:1,r:[44,-100],l:[36,-78]})}</g>`+bubble(150,232,124,'Help!',[296,312]))}
+${on('4',person(250,F1-10,{...guest,l:[-36,-128],r:[36,-128]})+person(462,F1-10,ravi({l:[-36,-82]}))+key(424,F1-92,.8,180)+`<path d="M420 ${F1-94}L250 ${F1-170}V${F1-20}Z" fill="#ff5a4f" opacity=".2"/>`+R(410,196,82,32,'#1c0f28',8)+`<g class="blink">${C(428,212,7,'#ff5a4f')}</g>`+T(462,219,18,'#fff4ea','Film'))}
+${R(700,516,74,86,'#7d2621',6)}
+${on('0 1 2',R(706,522,62,74,'#c9dbe0',4)+key(720,560,.7)+`<path d="M714 590L748 526" stroke="#fff" stroke-width="5" opacity=".5"/>`)}
+${on('3 4 5',R(706,522,62,74,'#4a1613',4)+C(737,548,4,'#ffd23f')+`<path d="M768 522l22 10v74l-22 -10z" fill="#c9dbe0" opacity=".8"/>`)}
+${T(737,622,16,'#5b2c23','Master key')}
+${on('0 1',person(560,F0-10,ravi({r:[34,-66]})))}
+${on('1',bubble(462,520,150,'Room 204?',[556,612]))}
+${on('2',person(560,F0-10,ravi({r:[21,-116]}))+R(576,F0-140,9,26,'#1c0f28',4)+bubble(452,520,232,'I need the master key',[556,612])+person(960,F0-10,{...owner,l:[-21,-116]})+R(935,F0-140,9,26,'#1c0f28',4)+bubble(836,520,220,'Yes, for tonight only',[960,612]))}
+${on('0 1 3 4',person(960,F0-10,owner))}
+${on('3',person(560,F0-10,ravi({l:[-34,-104],r:[40,-76]}))+key(526,F0-122,1,-70))}
+${R(1012,F0-70,44,60,'#6b3a2a',4)}${R(1022,F0-104,24,34,'#ffd98a',6)}
+${R(470,F0-78,230,68,'#8e2f2b',6)}${R(460,F0-90,250,16,'#ffd98a',6)}${R(490,F0-62,190,38,'#a8453c',5)}
+<path d="M600 ${F0-92}q22 -10 44 0q22 -10 44 0v-14q-22 -10 -44 0q-22 -10 -44 0z" fill="#fff4ea"/><path d="M644 ${F0-92}v-14" stroke="#cbb9a8" stroke-width="2"/>
+${on('3',R(604,F0-184,180,66,'#fff4ea',8)+`<path d="M650 ${F0-120}l-6 14l22 -14z" fill="#fff4ea"/>`+T(694,F0-157,17,'#a8321f','Room 204, 2:04 am')+T(694,F0-133,17,'#2a1838','Guest locked in'))}
+${R(140,F0-78,250,14,'#6b3a2a',4)}${R(152,F0-64,12,54,'#6b3a2a')}${R(366,F0-64,12,54,'#6b3a2a')}
+${R(148,508,176,118,'#1c0f28',10)}${R(156,516,160,102,'#33405c',6)}${R(226,626,20,58,'#1c0f28')}${R(200,F0-86,72,9,'#1c0f28',4)}
+${on('0 1 2 3 4',[0,1,2].map(i=>R(170+i*48,536,36,62,'#a65f3f',2)).join('')+person(372,F0-10,guard))}
+${on('5',`<g id="screen"></g>`+person(360,F0-10,{...guard,l:[-46,-96]})+`<path d="M284 ${F0-80}l8 -26h36l-8 26z" fill="#fff4ea"/>`+`<path d="M296 ${F0-98}h24M294 ${F0-91}h20" stroke="#a8321f" stroke-width="3"/>`)}
+`;
+
+const S=[
+{v:[40,30,1120],t:'A normal night',h:'Every worker has a key card. It opens only the doors they need for their job.',s:'These are normal roles. Each user gets only the access their work needs.'},
+{v:[112,166,452],t:'2 am. A guest is locked in',h:"The night manager's card can't open room 204, and it can't wait until morning.",s:'Something urgent breaks, and the person on duty lacks the access to fix it.'},
+{v:[436,390,640],t:'He asks the owner',h:'She agrees, but only for tonight.',s:'The owner approves the firefighter ID, for set dates only.'},
+{v:[440,480,392],t:'He writes why, then takes the key',h:'There is one master key, so only one person can use it at a time.',s:'The firefighter picks the ID and gives a reason code. Then a new session opens.'},
+{v:[122,160,420],t:'The key films every door',h:"The guest is free. The night manager can't switch the camera off.",s:'SAP GRC collects the logs: what was run and what was changed.'},
+{v:[122,478,400],t:'Morning. Someone else checks',h:'The security head compares the film with the register. What does the film show?',s:'The controller compares the logs with the reason. It must not be the firefighter.'}];
+const clips={A:{h:'Only room 204, just as he wrote. It matches, so she closes the case.',s:'The controller is satisfied and closes the review.'},B:{h:'Why was the cash room open? He never wrote that. She asks him to explain.',s:'The controller asks the firefighter for more information before closing.'}};
+let i=0,clip='',raf=0,view=[...S[0].v];
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const setView=v=>{view=v;$('stage').setAttribute('viewBox',`${v[0]} ${v[1]} ${v[2]} ${v[2]*.75}`)};
+function move(to){cancelAnimationFrame(raf);if(still.matches)return setView([...to]);const from=[...view],t0=performance.now();
+  const f=t=>{const p=Math.min(1,(t-t0)/800),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;setView(from.map((a,k)=>a+(to[k]-a)*e));if(p<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+function show(n){
+  if(n!==i)clip='';i=n;const c=i===5&&clip?clips[clip]:0;
+  document.querySelectorAll('#stage [data-on]').forEach(g=>g.toggleAttribute('hidden',!g.dataset.on.split(' ').includes(String(i))));
+  $('t').textContent=S[i].t;$('h').textContent=c?c.h:S[i].h;$('s').textContent=c?c.s:S[i].s;
+  $('stage').setAttribute('aria-label',S[i].t+'. '+$('h').textContent);
+  $('film').hidden=i!==5;$('clipA').setAttribute('aria-pressed',clip==='A');$('clipB').setAttribute('aria-pressed',clip==='B');
+  $('back').disabled=i===0;$('next').textContent=i===5?'Start again':'Next';
+  $('pips').innerHTML=S.map((x,k)=>`<button data-go="${k}" aria-label="${x.t}" ${k===i?'aria-current="step"':''}><i></i></button>`).join('');
+  const open=[!!clip,false,clip==='B'];
+  $('screen').innerHTML=['204','205','Cash'].map((n,k)=>R(168+k*48,530,38,58,open[k]?(k===2?'#ff5a4f':'#ffe9a8'):'#a65f3f',2)+(open[k]?'':C(199+k*48,560,3,'#ffd23f'))+T(187+k*48,608,14,'#fff4ea',n)).join('');
+  move(S[i].v)}
+$('next').onclick=()=>show(i===5?0:i+1);$('back').onclick=()=>show(Math.max(0,i-1));
+$('clipA').onclick=()=>{clip='A';show(5)};$('clipB').onclick=()=>{clip='B';show(5)};
+$('pips').onclick=e=>{const b=e.target.closest('[data-go]');if(b){show(+b.dataset.go);$('pips').children[i].focus()}};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&i<5)show(i+1);if(e.key==='ArrowLeft'&&i>0)show(i-1)});
+
+const disc=(html,vb='0 0 150 150')=>`<svg viewBox="${vb}" aria-hidden="true">${C(75,75,75,'#2a1838')}${html}</svg>`;
+const face=o=>`<svg viewBox="0 0 150 150" aria-hidden="true"><clipPath id="c${o.top.slice(1)}"><circle cx="75" cy="75" r="75"/></clipPath>${C(75,75,75,'#2a1838')}<g clip-path="url(#c${o.top.slice(1)})"><g transform="translate(75 262) scale(1.5)">${person(0,0,o)}</g></g></svg>`;
+$('pairs').innerHTML=[
+[face(ravi({})),'Night manager','The firefighter',4],[face(owner),'Hotel owner','The owner of the ID',2],[face(guard),'Security head','The controller',5],
+[disc(key(42,78,1.7,-12)),'Master key','The firefighter ID',3],
+[disc(`<path d="M28 98q24 -12 47 0q24 -12 47 0V50q-24 -12 -47 0q-24 -12 -47 0z" fill="#fff4ea"/><path d="M75 98V50M38 62q14 -5 27 0M38 75q14 -5 27 0M85 62q14 -5 27 0" stroke="#a8321f" stroke-width="4" fill="none"/>`),'Register','The reason code',3],
+[disc(R(28,48,68,54,'#fff4ea',10)+`<path d="M98 68l26 -14v42l-26 -14z" fill="#fff4ea"/>`+C(62,75,17,'#2a1838')+C(62,75,7,'#ff5a4f')),'Camera in the key','The logs',4]
+].map(p=>`<button data-go="${p[3]}">${p[0]}<b>${p[1]}</b>${p[2]}</button>`).join('');
+$('pairs').onclick=e=>{const b=e.target.closest('[data-go]');if(b){show(+b.dataset.go);$('stage').scrollIntoView({behavior:still.matches?'auto':'smooth',block:'center'})}};
+show(0);
+}
+</script>
+</body>
+</html>

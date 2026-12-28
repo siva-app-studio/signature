@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ApproveNow AI on a phone</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>x-dc{display:none}</style>
+<style>body{min-height:100vh;display:grid;place-items:center;background:#d5e0e9}.ph{border-radius:44px}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0063B0}a:hover{color:#00416B}
+.ph *{box-sizing:border-box}
+.ph p,.ph h1,.ph h2,.ph h3{margin:0}
+.ph button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-align:left}
+.ph button:focus-visible{outline:3px solid #0075CF;outline-offset:2px}
+</style>
+</helmet>
+<div class="ph" style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #FFFFFF; color: #00263F; font-family: Inter, -apple-system, 'Segoe UI', sans-serif; font-size: 16px; line-height: 23px">
+<div style="flex: none; padding: 48px 20px 16px; color: #FFFFFF; border-radius: 0 0 4px 30px; background-color: #00416B; background-repeat: no-repeat; background-image: radial-gradient(circle at 100% 100%, #0075CF 55.5px, transparent 56px), radial-gradient(circle at 0 0, #0B5F9C 55.5px, transparent 56px), radial-gradient(circle at 100% 0, #0B5F9C 55.5px, transparent 56px); background-size: 56px 56px; background-position: right 0 top 0, right 0 top 56px, right 56px top 0">
+<div style="padding-right: 100px">
+<p style="font-size: 14px; line-height: 20px; font-weight: 600">SAP GRC, new account</p>
+<h1 style="font-size: 26px; line-height: 34px; font-weight: 700">Anita Rao</h1>
+<p style="font-size: 15px; line-height: 21px">Accounts payable analyst</p>
+<p style="font-size: 15px; line-height: 21px">Waiting 2 days</p>
+</div>
+<div role="group" aria-label="View" style="display: flex; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 26px; background: #002F4E">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+<button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="flex: 1; height: 44px; border-radius: 22px; text-align: center; font-size: 15px; font-weight: 600; color: {{ t.ink }}; background: {{ t.bg }}">{{ t.label }}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<sc-if value="{{ chat }}" hint-placeholder-val="{{ true }}">
+<div>
+<h2 style="font-size: 21px; line-height: 28px; font-weight: 700; padding-bottom: 6px">Approve 2 roles and reject 1</h2>
+<p>Two roles fit her job. Running payments clashes with maintaining vendor records, so I've set it to Reject.</p>
+<p style="padding-top: 6px; font-size: 14px; line-height: 20px; color: #4A6072">From the SAP GRC risk analysis</p>
+</div>
+<sc-for list="{{ asked }}" as="m" hint-placeholder-count="0">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<p style="align-self: flex-end; max-width: 290px; padding: 10px 16px; border-radius: 20px 20px 4px 20px; background: #DCEBF7">{{ m.q }}</p>
+<div><p>{{ m.a }}</p><p style="padding-top: 6px; font-size: 14px; line-height: 20px; color: #4A6072">{{ m.s }}</p></div>
+</div>
+</sc-for>
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px">
+<sc-for list="{{ asks }}" as="a" hint-placeholder-count="3">
+<button onClick="{{ a.ask }}" style="min-height: 44px; padding: 8px 16px; border-radius: 22px; border: 1px solid #A9C6DC; font-size: 15px; line-height: 20px; font-weight: 500; color: #0063B0">{{ a.q }}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ access }}" hint-placeholder-val="{{ false }}">
+<div>
+<h3 style="font-size: 17px; line-height: 24px; font-weight: 600">3 roles requested</h3>
+<sc-for list="{{ roles }}" as="x" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 0; border-bottom: 1px solid #DAE4EC">
+<div><p style="font-weight: 600">{{ x.name }}</p><p style="font-size: 14px; line-height: 20px; color: #4A6072">{{ x.note }}</p></div>
+<div role="group" aria-label="{{ x.name }}" style="display: flex; gap: 8px">
+<button onClick="{{ x.yes }}" disabled="{{ done }}" aria-pressed="{{ x.on }}" style="flex: 1; height: 44px; border-radius: 22px; text-align: center; font-size: 15px; font-weight: 600; color: {{ x.yInk }}; background: {{ x.yBg }}">Approve</button>
+<button onClick="{{ x.no }}" disabled="{{ done }}" aria-pressed="{{ x.off }}" style="flex: 1; height: 44px; border-radius: 22px; text-align: center; font-size: 15px; font-weight: 600; color: {{ x.nInk }}; background: {{ x.nBg }}">Reject</button>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ risk }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px; border-radius: 20px; background: {{ riskBg }}">
+<h3 style="font-size: 17px; line-height: 24px; font-weight: 600">{{ riskTitle }}</h3>
+<p style="font-size: 15px; line-height: 22px; padding-top: 4px">{{ riskNote }}</p>
+</div>
+<sc-if value="{{ needs }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px; border-radius: 20px; border: 1px solid #C3D3DF; display: flex; flex-direction: column; gap: 10px">
+<p style="font-size: 14px; line-height: 20px; font-weight: 600; color: #0063B0">Control suggested by AI</p>
+<p style="font-weight: 600">FC-014, monthly review of vendor changes and payments</p>
+<div style="display: flex; justify-content: space-between; font-size: 15px"><p style="color: #4A6072">Monitor</p><p>Hana Kim</p></div>
+<div style="display: flex; justify-content: space-between; font-size: 15px"><p style="color: #4A6072">Valid</p><p>11 Jan to 10 Jul 2027</p></div>
+<button onClick="{{ assign }}" style="height: 48px; border-radius: 24px; text-align: center; font-weight: 600; color: #FFFFFF; background: #0069BA">Assign this control</button>
+</div>
+</sc-if>
+</sc-if>
+</div>
+
+<div style="flex: none; padding: 12px 20px 24px; border-top: 1px solid #DAE4EC">
+<sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 10px">
+<button onClick="{{ forward }}" style="flex: 1; height: 56px; border-radius: 28px; text-align: center; font-weight: 600; border: 1px solid #C3D3DF">Forward</button>
+<button onClick="{{ go }}" disabled="{{ none }}" style="flex: 2; height: 56px; border-radius: 28px; text-align: center; font-size: 17px; font-weight: 600; color: {{ goInk }}; background: {{ goBg }}">{{ goText }}</button>
+</div>
+</sc-if>
+<sc-if value="{{ picking }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="font-weight: 600">Forward to</p>
+<div style="display: flex; gap: 8px">
+<button onClick="{{ toHana }}" style="flex: 1; height: 48px; border-radius: 24px; text-align: center; font-size: 15px; font-weight: 600; color: #0063B0; border: 1px solid #A9C6DC">Hana Kim</button>
+<button onClick="{{ toPriya }}" style="flex: 1; height: 48px; border-radius: 24px; text-align: center; font-size: 15px; font-weight: 600; color: #0063B0; border: 1px solid #A9C6DC">Priya Raman</button>
+<button onClick="{{ undo }}" style="flex: 0.8; height: 48px; border-radius: 24px; text-align: center; font-size: 15px; font-weight: 600">Cancel</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; align-items: center; justify-content: space-between; height: 56px"><p style="font-size: 17px; font-weight: 600">{{ doneText }}</p><button onClick="{{ undo }}" style="height: 44px; padding: 0 20px; border-radius: 22px; font-weight: 600; color: #0063B0; border: 1px solid #A9C6DC">Undo</button></div>
+</sc-if>
+<p style="padding-top: 8px; text-align: center; font-size: 13px; line-height: 18px; color: #4A6072">Prototype with sample data</p>
+</div>
+</div>
+</x-dc>
+<script>
+{
+// Small renderer so this prototype opens in any browser with no other files.
+let app, root, tpl;
+class DCLogic {
+  constructor(props = {}) { this.props = props; this.state = {}; }
+  setState(u) { const prev = this.state; this.state = { ...prev, ...(typeof u === 'function' ? u(prev) : u) }; paint(prev); }
+}
+const get = (path, scope) => path.trim().split('.').reduce((o, k) => (o == null ? undefined : o[k]), scope);
+const whole = (s) => /^\s*\{\{([^}]+)\}\}\s*$/.exec(s);
+const fill = (s, scope) => s.replace(/\{\{([^}]+)\}\}/g, (_, p) => { const v = get(p, scope); return v == null || v === false ? '' : v; });
+const val = (s, scope) => { const m = whole(s); return m ? get(m[1], scope) : fill(s, scope); };
+function build(node, scope) {
+  if (node.nodeType === 3) return [document.createTextNode(fill(node.data, scope))];
+  if (node.nodeType !== 1) return [];
+  const kids = (sc) => [...node.childNodes].flatMap((c) => build(c, sc));
+  if (node.localName === 'sc-if') return val(node.getAttribute('value'), scope) ? kids(scope) : [];
+  if (node.localName === 'sc-for') return (val(node.getAttribute('list'), scope) || []).flatMap((x, i) => kids({ ...scope, [node.getAttribute('as')]: x, $index: i }));
+  const el = document.createElementNS(node.namespaceURI, node.localName);
+  el.on = {};
+  for (const { name, value } of node.attributes) {
+    const v = val(value, scope);
+    if (/^on/.test(name)) el.on[name === 'onchange' && node.localName === 'input' ? 'input' : name.slice(2)] = v;
+    else if (name === 'ref') el.got = v;
+    else if (name === 'value') el.now = v ?? '';
+    else if (name === 'disabled') { if (v) el.setAttribute(name, ''); }
+    else el.setAttribute(name, v ?? '');
+  }
+  el.append(...kids(scope));
+  return [el];
+}
+function wire(el) {
+  if (el.nodeType !== 1) return;
+  for (const type of ['click', 'input', 'change', 'submit']) el.addEventListener(type, (e) => el.on?.[type]?.(e));
+  if (el.now !== undefined) el.value = el.now;
+  [...el.childNodes].forEach(wire);
+}
+function morph(old, next) {
+  if (old.nodeType !== next.nodeType || old.nodeName !== next.nodeName) { wire(next); old.replaceWith(next); return; }
+  if (old.nodeType === 3) { if (old.data !== next.data) old.data = next.data; return; }
+  for (const a of [...old.attributes]) if (!next.hasAttribute(a.name)) old.removeAttribute(a.name);
+  for (const a of next.attributes) if (old.getAttribute(a.name) !== a.value) old.setAttribute(a.name, a.value);
+  old.on = next.on; old.got = next.got; children(old, [...next.childNodes]);
+  if (next.now !== undefined && old.value !== next.now) old.value = next.now;
+}
+function children(parent, next) {
+  const old = [...parent.childNodes];
+  next.forEach((n, i) => { if (old[i]) morph(old[i], n); else { wire(n); parent.append(n); } });
+  old.slice(next.length).forEach((n) => n.remove());
+}
+function paint(prev) {
+  children(root, [...tpl.childNodes].flatMap((n) => build(n, app.renderVals())));
+  root.querySelectorAll('*').forEach((el) => el.got?.(el));
+  if (prev) app.componentDidUpdate?.({}, prev);
+}
+function start(Component) {
+  const source = document.querySelector('x-dc');
+  const head = source.querySelector('helmet'); document.head.append(...head.childNodes); head.remove();
+  tpl = source; source.remove(); root = document.createElement('div'); document.body.prepend(root);
+  app = new Component(); paint();
+}
+
+const ASKS = [
+{ q: 'She needs all 3', a: "Then the risk needs a control. I've put my suggestion under Risk. Check it, then assign it yourself.", s: 'From the controls linked to this risk in SAP GRC', all: true },
+{ q: 'Why do they clash?', a: "One person could change a vendor's bank details, then send a payment to that account.", s: 'From the SAP GRC risk rules' },
+{ q: 'What do approvers usually do?', a: 'In 11 similar requests, 9 approvers rejected one of the two roles.', s: 'From decisions logged in ApproveNow' }
+];
+const ROLES = [['inv', 'Enter vendor invoices', 'Everyone on her team has this'], ['ven', 'Maintain vendor records', 'Includes bank details'], ['pay', 'Run vendor payments', 'Clashes with vendor records']];
+class Component extends DCLogic {
+state = { view: 'chat', asked: [], rej: { pay: true }, mit: false, picking: false, out: '' };
+renderVals() {
+const s = this.state, done = !!s.out, clash = !s.rej.ven && !s.rej.pay, needs = clash && !s.mit, n = ROLES.filter((r) => !s.rej[r[0]]).length, word = n + (n === 1 ? ' role' : ' roles');
+const tone = (on, ink, bg) => on ? [ink, bg] : ['#4A6072', '#EDF2F6'];
+return {
+chat: s.view === 'chat', access: s.view === 'access', risk: s.view === 'risk', done, picking: s.picking && !done, open: !s.picking && !done, none: n === 0, needs: needs && !done,
+tabs: [['chat', 'Chat'], ['access', 'Access'], ['risk', needs ? 'Risk: 1' : 'Risk']].map(([id, label]) => ({ label, on: s.view === id, ink: s.view === id ? '#00263F' : '#FFFFFF', bg: s.view === id ? '#FFFFFF' : 'transparent', pick: () => this.setState({ view: id }) })),
+asked: s.asked.map((i) => ASKS[i]),
+asks: ASKS.map((a, i) => ({ ...a, i, ask: () => this.setState({ asked: [...s.asked, i], ...(a.all && !done ? { rej: {}, mit: false } : {}) }) })).filter((a) => !s.asked.includes(a.i)),
+riskTitle: !clash ? 'Clash avoided' : s.mit ? 'Risk mitigated' : 'High risk, not mitigated', riskBg: !clash ? '#F6E9D8' : s.mit ? '#DDF0E3' : '#FBE3DF',
+riskNote: !clash ? 'Anita gets only one of the two clashing roles, or neither.' : s.mit ? 'Control FC-014 is assigned, with Hana Kim as monitor.' : "She could change a vendor's bank details and send the payment herself.",
+assign: () => this.setState({ mit: true }),
+roles: ROLES.map(([id, name, note]) => { const on = !s.rej[id], y = tone(on, '#0B5A28', '#CFEAD8'), z = tone(!on, '#A3221F', '#FBE3DF'); return { name, note, on, off: !on, yInk: y[0], yBg: y[1], nInk: z[0], nBg: z[1], yes: () => this.setState({ rej: { ...s.rej, [id]: false }, mit: false }), no: () => this.setState({ rej: { ...s.rej, [id]: true }, mit: false }) }; }),
+goText: n === 0 ? 'Nothing to approve' : needs ? 'Mitigate risk first' : 'Approve ' + word, goBg: n === 0 ? '#D5E0E9' : needs ? '#A3221F' : '#0069BA', goInk: n === 0 ? '#4A6072' : '#FFFFFF',
+go: () => this.setState(needs ? { view: 'risk' } : { out: 'Approved ' + word }),
+forward: () => this.setState({ picking: true }), toHana: () => this.setState({ out: 'Forwarded to Hana Kim' }), toPriya: () => this.setState({ out: 'Forwarded to Priya Raman' }),
+undo: () => this.setState({ out: '', picking: false }), doneText: s.out
+};
+}
+}
+start(Component);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ApproveNow AI, chat and details</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>x-dc{display:none}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0063B0}a:hover{color:#00416B}
+.an *{box-sizing:border-box}
+.an p,.an h1,.an h2,.an h3{margin:0}
+.an button,.an input,.an select{font:inherit;color:inherit}
+.an button{cursor:pointer;border:0;background:none;text-align:left}
+.an button:focus-visible,.an input:focus-visible,.an select:focus-visible{outline:3px solid #0075CF;outline-offset:2px}
+.shell{height:100vh;min-height:720px}
+.pane{min-height:0;overflow-y:auto}
+@media (max-width:980px){.shell{height:auto}.pane{overflow:visible}.cols{flex-direction:column}}
+</style>
+</helmet>
+<div class="an shell" style="display: flex; flex-direction: column; background: #F0F5F9; color: #00263F; font-family: Inter, -apple-system, 'Segoe UI', sans-serif; font-size: 16px; line-height: 24px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 24px; background: #FFFFFF; border-bottom: 1px solid #DAE4EC">
+<div style="display: flex; align-items: center; gap: 10px; color: #0075CF">
+<svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 40V25A20 20 0 0 1 25 5H40A3 3 0 0 1 43 8V23A20 20 0 0 1 23 43H8A3 3 0 0 1 5 40Z"/><path d="M15 25l7 7 12-14"/></svg>
+<h1 style="font-size: 20px; line-height: 26px; font-weight: 700; color: #00263F">ApproveNow</h1>
+</div>
+<div role="group" aria-label="SAP GRC requests" style="display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 420px">
+<sc-for list="{{ reqs }}" as="t" hint-placeholder-count="2">
+<button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="min-height: 44px; padding: 8px 16px; border-radius: 22px; font-size: 15px; line-height: 20px; font-weight: 600; color: {{ t.ink }}; background: {{ t.bg }}">{{ t.label }}</button>
+</sc-for>
+</div>
+<p style="font-size: 14px; line-height: 20px; color: #4A6072">Prototype with sample data</p>
+</header>
+
+<div class="cols" style="flex: 1; min-height: 0; display: flex">
+<section aria-label="Chat" style="flex: 0.85 1 0; min-width: 0; display: flex; flex-direction: column; background: #FFFFFF; border-right: 1px solid #DAE4EC">
+<div class="pane" ref="{{ chatRef }}" style="flex: 1; padding: 28px 32px; display: flex; flex-direction: column; gap: 20px">
+<sc-for list="{{ messages }}" as="m" hint-placeholder-count="1">
+<div style="display: flex; justify-content: {{ m.side }}">
+<div style="max-width: 540px; padding: {{ m.pad }}; border-radius: 20px 20px 4px 20px; background: {{ m.bg }}">
+<sc-if value="{{ m.title }}" hint-placeholder-val="{{ true }}"><h2 style="font-size: 22px; line-height: 30px; font-weight: 700; padding-bottom: 6px">{{ m.title }}</h2></sc-if>
+<p style="white-space: pre-line">{{ m.text }}</p>
+<sc-if value="{{ m.source }}" hint-placeholder-val="{{ true }}"><p style="font-size: 14px; line-height: 20px; color: #4A6072; padding-top: 8px">{{ m.source }}</p></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="padding: 16px 32px 24px; display: flex; flex-direction: column; gap: 12px">
+<div role="group" aria-label="Suggested questions" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ asks }}" as="a" hint-placeholder-count="3">
+<button onClick="{{ a.ask }}" style="min-height: 44px; padding: 8px 16px; border-radius: 22px; border: 1px solid #A9C6DC; font-size: 15px; line-height: 20px; font-weight: 500; color: #0063B0; background: #FFFFFF">{{ a.q }}</button>
+</sc-for>
+</div>
+<form onSubmit="{{ send }}" style="display: flex; gap: 8px; margin: 0; padding: 6px 6px 6px 20px; border-radius: 28px; background: #E9F0F6">
+<input value="{{ draft }}" onChange="{{ type }}" aria-label="Ask about this request" placeholder="Ask about this request" autocomplete="off" style="flex: 1; min-width: 0; height: 44px; border: 0; background: transparent">
+<button type="submit" aria-label="Send" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: #0075CF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+</form>
+</div>
+</section>
+
+<section aria-label="Request details" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column">
+<div class="pane" style="flex: 1; padding: 24px 32px; display: flex; flex-direction: column; gap: 16px">
+<div style="padding: 18px 24px; color: #FFFFFF; border-radius: 30px 4px 30px 4px; background-color: #00416B; background-repeat: no-repeat; background-image: radial-gradient(circle at 100% 100%, #0075CF 55.5px, transparent 56px), radial-gradient(circle at 0 0, #0B5F9C 55.5px, transparent 56px), radial-gradient(circle at 100% 0, #0B5F9C 55.5px, transparent 56px); background-size: 56px 56px; background-position: right 0 top 0, right 0 top 56px, right 56px top 0">
+<div style="padding-right: 120px">
+<p style="font-size: 15px; line-height: 20px; font-weight: 600">{{ r.kind }}</p>
+<h2 style="font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: -0.4px">{{ r.person }}</h2>
+<p style="font-size: 15px; line-height: 22px">{{ r.job }}</p>
+<p style="font-size: 15px; line-height: 22px">{{ r.due }}</p>
+</div>
+</div>
+
+<sc-if value="{{ locked }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 14px; padding: 14px 20px; border-radius: 20px; background: #DCEBF7">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0063B0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3"/></svg>
+<div><h3 style="font-size: 17px; line-height: 24px; font-weight: 600">Priya Raman has this open in SAP GRC</h3><p style="font-size: 15px; line-height: 22px; color: #35505F">You can read it. Deciding is off until she closes it.</p></div>
+</div>
+</sc-if>
+
+<div role="group" aria-label="Request sections" style="display: flex; gap: 4px; padding: 4px; border-radius: 26px; background: #DCE7EF">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+<button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="flex: {{ t.grow }} 1 0; min-height: 44px; padding: 0 8px; border-radius: 22px; text-align: center; font-size: 15px; line-height: 20px; font-weight: 600; color: {{ t.ink }}; background: {{ t.bg }}">{{ t.label }}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ onAccess }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ needsControl }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 12px 12px 20px; border-radius: 20px; background: #FBE3DF"><p style="font-weight: 600">{{ r.clashShort }}</p><button onClick="{{ goRisk }}" style="flex: none; min-height: 44px; padding: 0 18px; border-radius: 22px; font-size: 15px; font-weight: 600; color: #FFFFFF; background: #A3221F">See the risk</button></div>
+</sc-if>
+<div>
+<h3 style="padding: 0 4px 8px; font-size: 17px; line-height: 24px; font-weight: 600">{{ r.listTitle }}</h3>
+<div style="padding: 4px 20px; border-radius: 20px; background: #FFFFFF">
+<sc-for list="{{ roles }}" as="x" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: {{ x.line }}">
+<div style="min-width: 0"><p style="font-weight: 600">{{ x.name }}</p><p style="font-size: 14px; line-height: 20px; color: #4A6072">{{ x.note }}</p></div>
+<sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
+<div role="group" aria-label="{{ x.name }}" style="flex: none; display: flex; gap: 6px">
+<button onClick="{{ x.yes }}" aria-pressed="{{ x.on }}" style="min-height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; font-weight: 600; color: {{ x.yInk }}; background: {{ x.yBg }}">Approve</button>
+<button onClick="{{ x.no }}" aria-pressed="{{ x.off }}" style="min-height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; font-weight: 600; color: {{ x.nInk }}; background: {{ x.nBg }}">Reject</button>
+</div>
+</sc-if>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><p style="flex: none; font-size: 15px; font-weight: 600">{{ x.result }}</p></sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{ r.current }}" hint-placeholder-val="{{ false }}">
+<div>
+<h3 style="padding: 0 4px 8px; font-size: 17px; line-height: 24px; font-weight: 600">Roles he has today</h3>
+<div style="padding: 4px 20px; border-radius: 20px; background: #FFFFFF">
+<sc-for list="{{ r.current }}" as="c" hint-placeholder-count="2">
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0"><p style="font-weight: 600">{{ c.name }}</p><p style="flex: none; font-size: 15px; color: #35505F">{{ c.what }}</p></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ onRisk }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 20px; border-radius: 20px; background: {{ risk.bg }}">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><h3 style="font-size: 17px; line-height: 24px; font-weight: 600">{{ risk.title }}</h3><p style="font-weight: 600; color: {{ risk.ink }}">{{ risk.level }}</p></div>
+<div style="display: flex; align-items: stretch; gap: 10px; padding: 12px 0">
+<p style="flex: 1; padding: 12px 14px; border-radius: 12px; font-weight: 600; font-size: 15px; line-height: 21px; background: #FFFFFF">{{ r.pairA }}</p>
+<p style="align-self: center; font-size: 14px; line-height: 20px; color: #4A3A2A">and</p>
+<p style="flex: 1; padding: 12px 14px; border-radius: 12px; font-weight: 600; font-size: 15px; line-height: 21px; background: #FFFFFF">{{ r.pairB }}</p>
+</div>
+<p style="font-size: 15px; line-height: 22px">{{ risk.note }}</p>
+</div>
+<sc-if value="{{ mitigating }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 18px 20px 20px; border-radius: 20px; background: #FFFFFF; display: flex; flex-direction: column; gap: 12px">
+<h3 style="font-size: 17px; line-height: 24px; font-weight: 600">Mitigate this risk</h3>
+<div role="group" aria-label="Mitigating control" style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ controls }}" as="c" hint-placeholder-count="2">
+<button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-radius: 14px; border: 2px solid {{ c.edge }}; background: {{ c.bg }}"><span><span style="display: block; font-weight: 600">{{ c.name }}</span><span style="display: block; font-size: 14px; line-height: 20px; color: #4A6072">{{ c.id }}</span></span><span style="flex: none; font-size: 14px; font-weight: 600; color: #0063B0">{{ c.tag }}</span></button>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<label style="flex: 1.3 1 150px; font-size: 14px; line-height: 20px; color: #35505F">Monitor<select value="{{ monitor }}" onChange="{{ setMonitor }}" style="display: block; width: 100%; height: 44px; margin-top: 4px; padding: 0 10px; border-radius: 12px; border: 1px solid #8FA6B6; font-size: 15px; color: #00263F; background: #FFFFFF"><option>Hana Kim</option><option>Vikram Shah</option></select></label>
+<label style="flex: 1 1 140px; font-size: 14px; line-height: 20px; color: #35505F">Valid from<input type="date" value="{{ from }}" onChange="{{ setFrom }}" style="display: block; width: 100%; height: 44px; margin-top: 4px; padding: 0 10px; border-radius: 12px; border: 1px solid #8FA6B6; font-size: 15px; color: #00263F; background: #FFFFFF"></label>
+<label style="flex: 1 1 140px; font-size: 14px; line-height: 20px; color: #35505F">Valid to<input type="date" value="{{ to }}" onChange="{{ setTo }}" style="display: block; width: 100%; height: 44px; margin-top: 4px; padding: 0 10px; border-radius: 12px; border: 1px solid #8FA6B6; font-size: 15px; color: #00263F; background: #FFFFFF"></label>
+</div>
+<button onClick="{{ assign }}" style="min-height: 48px; border-radius: 24px; text-align: center; font-weight: 600; color: #FFFFFF; background: #0069BA">Assign this control</button>
+</div>
+</sc-if>
+<sc-if value="{{ canUnassign }}" hint-placeholder-val="{{ false }}"><button onClick="{{ unassign }}" style="align-self: flex-start; min-height: 44px; padding: 0 20px; border-radius: 22px; font-size: 15px; font-weight: 600; color: #0063B0; background: #FFFFFF; border: 1px solid #A9C6DC">Remove this control</button></sc-if>
+</sc-if>
+
+<sc-if value="{{ onUser }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 4px 20px; border-radius: 20px; background: #FFFFFF">
+<sc-for list="{{ r.user }}" as="u" hint-placeholder-count="6">
+<div style="display: flex; justify-content: space-between; gap: 24px; padding: 12px 0"><p style="color: #4A6072">{{ u.k }}</p><p style="text-align: right; font-weight: 500">{{ u.v }}</p></div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ onLog }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 4px 20px; border-radius: 20px; background: #FFFFFF">
+<sc-for list="{{ log }}" as="l" hint-placeholder-count="3">
+<div style="padding: 12px 0"><p style="font-weight: 600">{{ l.what }}</p><p style="font-size: 14px; line-height: 20px; color: #4A6072">{{ l.who }}</p></div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+
+<div style="padding: 14px 32px 24px; border-top: 1px solid #DAE4EC; background: #F0F5F9; display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{ deciding }}" hint-placeholder-val="{{ true }}">
+<div>
+<input value="{{ comment }}" onChange="{{ setComment }}" aria-label="Comment for the audit log" placeholder="Comment for the audit log" autocomplete="off" style="width: 100%; height: 48px; padding: 0 18px; border-radius: 14px; border: 1px solid {{ commentEdge }}; background: #FFFFFF">
+<p aria-live="polite" style="font-size: 14px; line-height: 20px; font-weight: 600; color: #A3221F">{{ commentError }}</p>
+</div>
+<div style="display: flex; gap: 10px">
+<button onClick="{{ openForward }}" style="flex: 1; min-height: 56px; border-radius: 28px; text-align: center; font-weight: 600; background: #FFFFFF; border: 1px solid #C3D3DF">Forward</button>
+<button onClick="{{ rejectAll }}" style="flex: 1; min-height: 56px; border-radius: 28px; text-align: center; font-weight: 600; background: #FFFFFF; border: 1px solid #C3D3DF">Reject all</button>
+<button onClick="{{ go }}" disabled="{{ none }}" style="flex: 1.8; min-height: 56px; border-radius: 28px; text-align: center; font-size: 17px; font-weight: 600; color: {{ goInk }}; background: {{ goBg }}">{{ goText }}</button>
+</div>
+</sc-if>
+<sc-if value="{{ forwarding }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px">
+<label style="flex: 1 1 200px; font-size: 14px; line-height: 20px; color: #35505F">Forward to<select value="{{ forwardTo }}" onChange="{{ setForward }}" style="display: block; width: 100%; height: 56px; margin-top: 4px; padding: 0 14px; border-radius: 14px; border: 1px solid #8FA6B6; font-size: 16px; color: #00263F; background: #FFFFFF"><option>Hana Kim, finance controls</option><option>Priya Raman, procurement</option></select></label>
+<button onClick="{{ cancel }}" style="min-height: 56px; padding: 0 24px; border-radius: 28px; font-weight: 600; background: #FFFFFF; border: 1px solid #C3D3DF">Cancel</button>
+<button onClick="{{ forward }}" style="min-height: 56px; padding: 0 28px; border-radius: 28px; font-weight: 600; color: #FFFFFF; background: #0069BA">Forward request</button>
+</div>
+</sc-if>
+<sc-if value="{{ locked }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ watch }}" aria-live="polite" style="width: 100%; min-height: 56px; border-radius: 28px; text-align: center; font-size: 17px; font-weight: 600; color: #0063B0; background: #FFFFFF; border: 1px solid #A9C6DC">{{ watchText }}</button>
+</sc-if>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px"><p style="font-size: 17px; font-weight: 600">{{ doneText }}</p><button onClick="{{ undo }}" style="min-height: 44px; padding: 0 20px; border-radius: 22px; font-weight: 600; color: #0063B0; background: #FFFFFF; border: 1px solid #A9C6DC">Undo</button></div>
+</sc-if>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script>
+{
+// Small renderer so this prototype opens in any browser with no other files.
+let app, root, tpl;
+class DCLogic {
+  constructor(props = {}) { this.props = props; this.state = {}; }
+  setState(u) { const prev = this.state; this.state = { ...prev, ...(typeof u === 'function' ? u(prev) : u) }; paint(prev); }
+}
+const get = (path, scope) => path.trim().split('.').reduce((o, k) => (o == null ? undefined : o[k]), scope);
+const whole = (s) => /^\s*\{\{([^}]+)\}\}\s*$/.exec(s);
+const fill = (s, scope) => s.replace(/\{\{([^}]+)\}\}/g, (_, p) => { const v = get(p, scope); return v == null || v === false ? '' : v; });
+const val = (s, scope) => { const m = whole(s); return m ? get(m[1], scope) : fill(s, scope); };
+function build(node, scope) {
+  if (node.nodeType === 3) return [document.createTextNode(fill(node.data, scope))];
+  if (node.nodeType !== 1) return [];
+  const kids = (sc) => [...node.childNodes].flatMap((c) => build(c, sc));
+  if (node.localName === 'sc-if') return val(node.getAttribute('value'), scope) ? kids(scope) : [];
+  if (node.localName === 'sc-for') return (val(node.getAttribute('list'), scope) || []).flatMap((x, i) => kids({ ...scope, [node.getAttribute('as')]: x, $index: i }));
+  const el = document.createElementNS(node.namespaceURI, node.localName);
+  el.on = {};
+  for (const { name, value } of node.attributes) {
+    const v = val(value, scope);
+    if (/^on/.test(name)) el.on[name === 'onchange' && node.localName === 'input' ? 'input' : name.slice(2)] = v;
+    else if (name === 'ref') el.got = v;
+    else if (name === 'value') el.now = v ?? '';
+    else if (name === 'disabled') { if (v) el.setAttribute(name, ''); }
+    else el.setAttribute(name, v ?? '');
+  }
+  el.append(...kids(scope));
+  return [el];
+}
+function wire(el) {
+  if (el.nodeType !== 1) return;
+  for (const type of ['click', 'input', 'change', 'submit']) el.addEventListener(type, (e) => el.on?.[type]?.(e));
+  if (el.now !== undefined) el.value = el.now;
+  [...el.childNodes].forEach(wire);
+}
+function morph(old, next) {
+  if (old.nodeType !== next.nodeType || old.nodeName !== next.nodeName) { wire(next); old.replaceWith(next); return; }
+  if (old.nodeType === 3) { if (old.data !== next.data) old.data = next.data; return; }
+  for (const a of [...old.attributes]) if (!next.hasAttribute(a.name)) old.removeAttribute(a.name);
+  for (const a of next.attributes) if (old.getAttribute(a.name) !== a.value) old.setAttribute(a.name, a.value);
+  old.on = next.on; old.got = next.got; children(old, [...next.childNodes]);
+  if (next.now !== undefined && old.value !== next.now) old.value = next.now;
+}
+function children(parent, next) {
+  const old = [...parent.childNodes];
+  next.forEach((n, i) => { if (old[i]) morph(old[i], n); else { wire(n); parent.append(n); } });
+  old.slice(next.length).forEach((n) => n.remove());
+}
+function paint(prev) {
+  children(root, [...tpl.childNodes].flatMap((n) => build(n, app.renderVals())));
+  root.querySelectorAll('*').forEach((el) => el.got?.(el));
+  if (prev) app.componentDidUpdate?.({}, prev);
+}
+function start(Component) {
+  const source = document.querySelector('x-dc');
+  const head = source.querySelector('helmet'); document.head.append(...head.childNodes); head.remove();
+  tpl = source; source.remove(); root = document.createElement('div'); document.body.prepend(root);
+  app = new Component(); paint();
+}
+
+const DATA = {
+create: {
+tab: 'New account, Anita Rao', kind: 'SAP GRC, new account', person: 'Anita Rao', job: 'Accounts payable analyst, starts 11 January', due: 'Waiting 2 days, decide by Wednesday 30 December',
+listTitle: '3 roles requested', clash: (rej) => !rej.ven && !rej.pay, clashShort: 'Two of these roles clash',
+pairA: "Change a vendor's bank details", pairB: 'Send payments to vendors',
+avoided: 'Anita gets only one side of this pair, or neither.',
+roles: [
+{ id: 'inv', name: 'Enter vendor invoices', note: 'Everyone on her team has this' },
+{ id: 'ven', name: 'Maintain vendor records', note: 'Includes bank details' },
+{ id: 'pay', name: 'Run vendor payments', note: 'Clashes with vendor records' }
+],
+controls: [{ id: 'FC-014', name: 'Monthly review of vendor changes and payments', tag: 'Suggested by AI' }, { id: 'FC-022', name: 'Second person releases every payment run', tag: '' }],
+user: [['Request type', 'New account'], ['Requested for', 'Another user'], ['Requested by', 'Meera Nair, finance manager'], ['Company', '1000, India'], ['Cost centre', '4410, Accounts payable'], ['User group', 'Finance']],
+log: [['Risk analysis found 1 high risk', 'SAP GRC, 26 December, 10:42'], ['Request submitted', 'Meera Nair, 26 December, 10:41']],
+first: { title: 'Approve 2 roles and reject 1', text: "Two roles fit her job. The third, running payments, clashes with maintaining vendor records.\n\nI've set payments to Reject. Nothing goes to SAP GRC until you approve.", source: 'From the SAP GRC risk analysis' },
+asks: [
+{ q: 'She needs all 3', a: "Then the risk needs a control. I'd use FC-014, a monthly review of vendor changes and payments, with Hana Kim as monitor.\n\nI've opened it on the right. Check it, then assign it yourself.", s: 'From the controls linked to this risk in SAP GRC', act: { tab: 'risk', rej: {} } },
+{ q: 'Why do they clash?', a: "With both roles, one person could change a vendor's bank details and then send a payment to that account.", s: 'From the SAP GRC risk rules' },
+{ q: 'What do approvers usually do?', a: 'In 11 similar requests, 9 approvers rejected one of the two roles. The other 2 approved both and assigned FC-014.', s: 'From decisions logged in ApproveNow' }
+]
+},
+change: {
+tab: 'Changed account, Rohan Mehta', kind: 'SAP GRC, change account', person: 'Rohan Mehta', job: 'Moving from plant buyer to category manager', due: 'Waiting 1 day, decide by Monday 4 January',
+listTitle: '2 changes requested', clash: (rej) => !rej.rel && !!rej.crt, clashShort: 'Keeping his old role causes a clash',
+pairA: 'Create purchase orders', pairB: 'Release purchase orders',
+avoided: 'Rohan never has both powers at once.',
+roles: [
+{ id: 'rel', name: 'Add: Release purchase orders', note: 'Needed in his new job' },
+{ id: 'crt', name: 'Remove: Create purchase orders', note: 'From his old job' }
+],
+current: [{ name: 'Create purchase orders', what: 'Removal requested' }, { name: 'Display vendor records', what: 'No change' }],
+controls: [{ id: 'PC-007', name: 'Weekly review of orders he created and released', tag: 'Suggested by AI' }, { id: 'PC-011', name: 'Second approval on every purchase order', tag: '' }],
+user: [['Request type', 'Change account'], ['Requested for', 'Another user'], ['Requested by', 'Vikram Shah, head of procurement'], ['Company', '1000, India'], ['Cost centre', '3120, Procurement'], ['User group', 'Procurement']],
+log: [['Opened in SAP GRC', 'Priya Raman, today, 09:20'], ['Risk analysis found no open risk', 'SAP GRC, 27 December, 16:06'], ['Request submitted', 'Vikram Shah, 27 December, 16:05']],
+first: { title: 'Approve both changes', text: 'Rohan gains one role and loses another, so they never overlap.\n\nPriya has the request open in SAP GRC, so you can only view it for now.', source: 'From the SAP GRC risk analysis and lock status' },
+asks: [
+{ q: 'Why remove the old role?', a: 'If he kept it, he could create a purchase order and release it himself. Removing it keeps those steps with different people.', s: 'From the SAP GRC risk rules' },
+{ q: 'What does he have today?', a: 'Two roles: create purchase orders, and display vendor records. Only the first one is set to be removed.', s: 'From his existing assignments in SAP GRC', act: { tab: 'access' } }
+]
+}
+};
+const blank = (rej, control) => ({ tab: 'access', rej, mit: null, control, monitor: 'Hana Kim', from: '2027-01-11', to: '2027-07-10', comment: '', error: '', forwarding: false, to2: 'Hana Kim, finance controls', out: null, chat: [], events: [] });
+class Component extends DCLogic {
+state = { req: 'create', draft: '', lock: true, watching: false, create: blank({ pay: true }, 'FC-014'), change: blank({}, 'PC-007') };
+chatEl = null; count = 0;
+chatRef = (el) => { this.chatEl = el; };
+componentDidUpdate() { const n = this.state[this.state.req].chat.length; if (this.chatEl && n !== this.count) { this.count = n; this.chatEl.scrollTop = n ? this.chatEl.scrollHeight : 0; } }
+componentWillUnmount() { clearTimeout(this.timer); }
+put(req, change) { this.setState((s) => ({ [req]: { ...s[req], ...(typeof change === 'function' ? change(s[req]) : change) } })); }
+renderVals() {
+const s = this.state, k = s.req, d = DATA[k], v = s[k], set = (c) => this.put(k, c);
+const locked = k === 'change' && s.lock, done = !!v.out, open = !locked && !done;
+const clash = d.clash(v.rej), needs = clash && !v.mit;
+const yes = d.roles.filter((x) => !v.rej[x.id]), n = yes.length;
+const unit = k === 'create' ? ['role', 'roles'] : ['change', 'changes'], count = (c) => c + ' ' + (c === 1 ? unit[0] : unit[1]);
+const mit = v.mit && d.controls.find((c) => c.id === v.mit);
+const finish = (text, reply) => set((o) => ({ out: text, error: '', forwarding: false, events: [{ what: text, who: 'You, just now' + (o.comment.trim() ? ': ' + o.comment.trim() : ''), end: true }, ...o.events], chat: [...o.chat, { text: reply, end: true }] }));
+const tone = (on, ink, bg) => on ? [ink, bg] : ['#4A6072', '#EDF2F6'];
+const bubble = (m) => m.me ? { ...m, side: 'flex-end', pad: '12px 18px', bg: '#DCEBF7' } : { ...m, side: 'flex-start', pad: '0', bg: 'transparent' };
+const asked = v.chat.filter((m) => m.me).map((m) => m.text);
+const tabName = { access: 'User access', risk: clash ? (mit ? 'Risk: 1 mitigated' : 'Risk: 1 open') : 'Risk: none open', user: 'User details', log: 'Audit log' };
+return {
+chatRef: this.chatRef, r: { ...d, user: d.user.map(([a, b]) => ({ k: a, v: b })) }, locked, done, open, deciding: open && !v.forwarding, forwarding: open && v.forwarding,
+reqs: Object.keys(DATA).map((q) => ({ label: DATA[q].tab, on: q === k, bg: q === k ? '#00416B' : '#E9F0F6', ink: q === k ? '#FFFFFF' : '#00263F', pick: () => this.setState({ req: q, draft: '' }) })),
+tabs: Object.keys(tabName).map((t) => ({ label: tabName[t], grow: t === 'risk' ? 1.3 : 1, on: v.tab === t, bg: v.tab === t ? '#FFFFFF' : 'transparent', ink: t === 'risk' && needs ? '#A3221F' : '#00263F', pick: () => set({ tab: t }) })),
+onAccess: v.tab === 'access', onRisk: v.tab === 'risk', onUser: v.tab === 'user', onLog: v.tab === 'log',
+messages: [d.first, ...v.chat].map(bubble),
+asks: d.asks.filter((a) => !asked.includes(a.q)).map((a) => ({ q: a.q, ask: () => set((o) => ({ chat: [...o.chat, { me: true, text: a.q }, { text: a.a, source: a.s }], ...(a.act && !o.out ? a.act : {}) })) })),
+draft: s.draft, type: (e) => this.setState({ draft: e.target.value }),
+send: (e) => { e.preventDefault(); const t = s.draft.trim(); if (!t) return; this.setState({ draft: '' }); set((o) => ({ chat: [...o.chat, { me: true, text: t }, { text: 'This prototype can only answer the suggested questions. The real app would answer from the SAP GRC request.' }] })); },
+needsControl: needs, goRisk: () => set({ tab: 'risk' }),
+risk: !clash ? { title: 'Clash avoided', level: 'High risk if one person has both', ink: '#7A4300', bg: '#F6E9D8', note: d.avoided }
+: mit ? { title: 'Risk mitigated', level: 'High risk, control assigned', ink: '#0B5A28', bg: '#DDF0E3', note: mit.id + ', ' + mit.name.toLowerCase() + '. ' + v.monitor + ' is the monitor.' }
+: { title: 'These two powers clash', level: 'High risk, not mitigated', ink: '#A3221F', bg: '#FBE3DF', note: 'One person could do both steps alone. Assign a control, or reject one side.' },
+mitigating: open && needs, canUnassign: open && clash && !!mit,
+controls: d.controls.map((c) => ({ ...c, on: v.control === c.id, edge: v.control === c.id ? '#0069BA' : '#DAE4EC', bg: v.control === c.id ? '#EDF5FC' : '#FFFFFF', pick: () => set({ control: c.id }) })),
+monitor: v.monitor, setMonitor: (e) => set({ monitor: e.target.value }), from: v.from, setFrom: (e) => set({ from: e.target.value }), to: v.to, setTo: (e) => set({ to: e.target.value }),
+assign: () => set((o) => ({ mit: o.control, events: [{ what: 'Control ' + o.control + ' assigned', who: 'You, just now' }, ...o.events] })),
+unassign: () => set((o) => ({ mit: null, events: [{ what: 'Control ' + o.mit + ' removed', who: 'You, just now' }, ...o.events] })),
+roles: d.roles.map((x, i) => { const on = !v.rej[x.id], y = tone(on, '#0B5A28', '#CFEAD8'), z = tone(!on, '#A3221F', '#FBE3DF'); return { ...x, on, off: !on, line: i ? '1px solid #DAE4EC' : '0', yInk: y[0], yBg: y[1], nInk: z[0], nBg: z[1], result: v.out && v.out.startsWith('Forwarded') ? 'Waiting' : on && v.out !== 'All rejected' ? 'Approved' : 'Rejected',
+yes: () => set((o) => ({ rej: { ...o.rej, [x.id]: false }, mit: null })), no: () => set((o) => ({ rej: { ...o.rej, [x.id]: true }, mit: null })) }; }),
+log: [...v.events, ...d.log.map(([what, who]) => ({ what, who }))],
+comment: v.comment, setComment: (e) => set({ comment: e.target.value, error: '' }), commentError: v.error, commentEdge: v.error ? '#A3221F' : '#8FA6B6',
+none: n === 0, goText: n === 0 ? 'Nothing to approve' : needs ? 'Mitigate the risk first' : 'Approve ' + count(n), goBg: n === 0 ? '#D5E0E9' : needs ? '#A3221F' : '#0069BA', goInk: n === 0 ? '#4A6072' : '#FFFFFF',
+go: () => needs ? set({ tab: 'risk' }) : finish('Approved ' + count(n), 'Approved: ' + yes.map((x) => x.name.replace(/^\w+: /, '').toLowerCase()).join(', ') + '.' + (clash && mit ? ' Control ' + mit.id + ' goes with it.' : '') + ' In the real app, I would first check that nobody else has the request open or has already decided.'),
+rejectAll: () => v.comment.trim() ? finish('All rejected', 'Everything in this request is rejected. The requester sees your comment.') : set({ error: 'Add a comment so the requester knows why.' }),
+openForward: () => set({ forwarding: true }), cancel: () => set({ forwarding: false }), forwardTo: v.to2, setForward: (e) => set({ to2: e.target.value }),
+forward: () => finish('Forwarded to ' + v.to2.split(',')[0], v.to2.split(',')[0] + ' now has this request. It has left your inbox.'),
+doneText: v.out || '', undo: () => set((o) => ({ out: null, chat: o.chat.filter((m) => !m.end), events: o.events.filter((m) => !m.end) })),
+watch: () => { if (s.watching) return; this.setState({ watching: true }); this.timer = setTimeout(() => { this.setState({ lock: false }); this.put('change', (o) => ({ chat: [...o.chat, { text: 'Priya closed the request without deciding. You can decide now.', source: 'From the SAP GRC lock status' }], events: [{ what: 'Closed in SAP GRC, no decision', who: 'Priya Raman, just now' }, ...o.events] })); }, 4000); },
+watchText: s.watching ? "Waiting for Priya, we'll tell you" : "Tell me when it's free"
+};
+}
+}
+start(Component);
+}
+</script>
+</body>
+</html>

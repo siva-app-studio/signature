@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Firefighter log test</title>
+<meta name="description" content="An illustrated workflow for testing SAP GRC firefighter logs. A cutaway building has one room per step: open the launchpad, pick the ID, open SU01, change a last name, run the log job and check the log. Click a room to zoom in, copy the transaction names and tick a short list before you start.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Yeseva+One&display=swap">
+<style>
+:root{color-scheme:dark;--night:#2a1838;--rose:#d9604f;--gold:#ffd23f;--ink:#fff4ea}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--night);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:auto;padding-block:clamp(16px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
+h2{font-size:clamp(28px,3.8vw,42px)}
+p{margin:0}
+button{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:none;border:2px solid #7c5f88;border-radius:26px;min-height:48px;padding:0 22px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+.go{background:var(--gold);border-color:var(--gold);color:#2a1838}
+.play{display:grid;gap:22px clamp(24px,3.5vw,44px);align-items:center}
+.stage{display:block;width:100%;aspect-ratio:4/3;border-radius:22px;background:#1c0f28}
+.stage [data-room]{cursor:pointer}
+.say{display:flex;flex-direction:column;gap:14px}
+.where{font-weight:700;color:var(--gold)}
+.how{font-size:19px;line-height:1.45}
+.code{display:flex;align-items:center;gap:12px;justify-content:space-between;background:#fff4ea;color:#2a1838;border-radius:16px;padding:8px 8px 8px 18px}
+.code code{font:700 17px/1.3 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.code button{color:#2a1838;border-color:#cbb3c4;min-height:44px;padding:0 16px;flex:none}
+.stuck{color:#dcc6d8}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pips{display:flex;margin-inline:auto 0}
+.pips button{border:0;padding:0;width:26px;min-height:44px;display:grid;place-items:center}
+.pips i{width:12px;height:12px;border-radius:6px;background:#7c5f88}
+.pips [aria-current] i{background:var(--gold);width:22px}
+.ready{background:var(--rose);color:#240c10}
+.ready h2{font-size:clamp(26px,3.2vw,38px);margin-bottom:16px}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:4px 36px;margin:0 0 20px;padding:0;list-style:none}
+.list label{display:flex;gap:14px;align-items:flex-start;padding:10px 0;cursor:pointer}
+.list input{width:26px;height:26px;flex:none;margin:0;accent-color:#2a1838}
+@media(min-width:880px){.play{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.ride{animation:r 3s linear infinite}}
+@keyframes r{from{transform:translateX(0)}to{transform:translateX(-112px)}}
+</style>
+</head>
+<body>
+<main>
+<div class="wrap">
+<h1>Test the firefighter log in 6 steps</h1>
+<div class="play">
+<svg class="stage" id="stage" viewBox="40 30 1120 840" role="img" aria-label="A building with one room for each step"></svg>
+<div class="say">
+<div aria-live="polite" style="display:contents"><p class="where" id="w"></p><h2 id="t"></h2><p class="how" id="h"></p></div>
+<div class="code" id="code"><code id="c"></code><button id="copy">Copy</button></div>
+<p class="stuck" id="x"></p>
+<div class="row"><button id="back">Back</button><button class="go" id="next">Next</button><div class="pips" id="pips"></div></div>
+</div>
+</div>
+</div>
+<section class="ready"><div class="wrap">
+<h2>Before you start</h2>
+<ul class="list" id="list"></ul>
+<p>Do this only in a test system. User names, IDs and the reason text in the pictures are samples.</p>
+</div></section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=(x,y,w,h,f,r=0,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const T=(x,y,s,f,t,a='middle',e='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="${a}" font-family="Figtree,sans-serif" font-weight="700" ${e}>${t}</text>`;
+const person=(x,y,o)=>{
+  const arm=(sx,h)=>`<path d="M${sx} -90 Q${(sx+h[0])/2+(sx<0?-9:9)} ${(-90+h[1])/2+8} ${h[0]} ${h[1]}" fill="none" stroke="${o.top}" stroke-width="13" stroke-linecap="round"/>${C(h[0],h[1],7,o.skin)}`;
+  return `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="1" rx="30" ry="5" fill="#000" opacity=".22"/>
+  ${R(-17,-50,15,48,o.leg,5)}${R(2,-50,15,48,o.leg,5)}${R(-20,-8,19,9,'#1c0f28',4)}${R(1,-8,19,9,'#1c0f28',4)}
+  <path d="M-23 -82Q-23 -101 0 -101T23 -82L21 -44H-21Z" fill="${o.top}"/><path d="M6 -101Q23 -100 23 -82L21 -44H8Z" fill="#000" opacity=".13"/>
+  ${o.extra||''}${R(-6,-110,12,13,o.skin,4)}${C(0,-125,19,o.skin)}
+  <path d="${o.long?'M-21 -104Q-27 -149 0 -148T21 -104L15 -108Q18 -128 6 -134Q-10 -130 -15 -122Q-14 -110 -16 -105Z':'M-20 -124Q-22 -148 0 -147T20 -124Q14 -135 2 -135T-20 -124Z'}" fill="${o.hair}"/>
+  ${o.hat?`<path d="M-20 -133Q-20 -159 0 -160T20 -133Z" fill="#ffd23f"/><path d="M4 -160Q20 -156 20 -133H8Z" fill="#c98f1c" opacity=".6"/>${R(-27,-136,54,8,'#ffd23f',4)}<path d="M-6 -154h12v9q0 5 -6 7q-6 -2 -6 -7z" fill="#a8321f"/>`:''}
+  ${C(-7,-122,2.4,'#1c0f28')}${C(7,-122,2.4,'#1c0f28')}<path d="M-6 -114Q0 -108 6 -114" fill="none" stroke="#1c0f28" stroke-width="2.4" stroke-linecap="round"/>
+  ${arm(-19,o.l||[-28,-48])}${arm(19,o.r||[28,-48])}</g>`};
+const you=o=>({skin:'#b9784e',hair:'#1c0f28',top:'#2f7f86',leg:'#23364f',l:[-46,-90],...o});
+const guard={skin:'#d79a6d',hair:'#3a2018',long:1,top:'#34538c',leg:'#22304f',l:[-46,-92],extra:`<path d="M9 -86l6 3v6q-1 6 -6 8q-5 -2 -6 -8v-6z" fill="#ffd23f"/>`};
+// A screen on a desk. x,y is the room's top left corner.
+const desk=(x,y,title,inner)=>R(x+16,y+200,196,12,'#6b3a2a',4)+R(x+28,y+212,12,44,'#6b3a2a')+R(x+188,y+212,12,44,'#6b3a2a')+R(x+104,y+176,20,18,'#1c0f28')+R(x+76,y+192,76,8,'#1c0f28',4)+R(x+16,y+42,196,138,'#1c0f28',10)+R(x+23,y+49,182,124,'#fff4ea',5)+`<path d="M${x+23} ${y+54}q0 -5 5 -5h172q5 0 5 5v17h-182z" fill="#34538c"/>`+T(x+33,y+66,13,'#fff',title,'start')+inner(x+33,y+71);
+const field=(x,y,w,t,f='#fff')=>R(x,y,w,26,f,4,'stroke="#8b7391" stroke-width="1.5"')+T(x+8,y+18,14,'#2a1838',t,'start');
+const lab=(x,y,t)=>T(x,y,12,'#6d5a75',t,'start');
+const press=(x,y,w,t)=>R(x,y,w,25,'#ffd23f',12)+T(x+w/2,y+17,13,'#2a1838',t);
+const lamp=(x,y)=>`<path d="M${x} ${y-10}V${y}" stroke="#3c2233" stroke-width="3"/><path d="M${x-17} ${y+17}Q${x} ${y-16} ${x+17} ${y+17}Z" fill="#ffd98a"/><path d="M${x-15} ${y+17}L${x-44} ${y+90}H${x+44}L${x+15} ${y+17}Z" fill="#ffe9a8" opacity=".22"/>`;
+const TOP=184,LOW=504,H=266,X=[128,448,768];
+const rooms=[[0,TOP,'#5f9c98','GRC system'],[1,TOP,'#5f9c98','GRC system'],[2,TOP,'#f0b27a','Test system'],[2,LOW,'#f0b27a','Test system'],[1,LOW,'#7f86bd','Between the two'],[0,LOW,'#5f9c98','GRC system']];
+const names=['Open the launchpad','Pick the ID','Open SU01','Change the name','Move the log','Check the log'];
+const art=[
+(x,y)=>desk(x,y,'SAP GRC',(a,b)=>lab(a,b+22,'Transaction')+field(a,b+28,162,'GRAC_EAM')+lab(a,b+76,'Logged in as you'))+person(x+262,y+256,you({r:[30,-74]}))+`<g transform="translate(${x+296} ${y+180}) rotate(-12)">${R(-13,-9,26,18,'#fff4ea',3)}${R(-13,-4,26,4,'#2f7f86')}</g>`,
+(x,y)=>desk(x,y,'Firefighter launchpad',(a,b)=>R(a,b+8,162,34,'#ffe9a8',5)+T(a+8,b+30,14,'#2a1838','FF_TEST_01','start')+press(a+98,b+12,58,'Logon')+lab(a,b+58,'Reason')+field(a,b+63,162,'Testing log capture'))+person(x+262,y+256,you({})),
+(x,y)=>desk(x,y,'Test system, FF_TEST_01',(a,b)=>lab(a,b+16,'Transaction')+field(a,b+21,162,'SU01')+lab(a,b+62,'User')+field(a,b+67,162,'TEST_USER'))+person(x+262,y+256,you({hat:1})),
+(x,y)=>desk(x,y,'SU01, change user',(a,b)=>lab(a,b+16,'Last name')+field(a,b+21,162,'Rao','#eadfe8')+`<path d="M${a+6} ${b+34}h30" stroke="#a8321f" stroke-width="2.5"/>`+T(a+54,b+39,14,'#1b6b3a','Sharma','start')+press(a,b+62,74,'Save')+press(a+88,b+62,74,'Log off'))+person(x+262,y+256,you({hat:1})),
+(x,y)=>{const rack=(a,t,f)=>R(a,y+96,74,160,'#1c0f28',8)+[0,1,2,3].map(i=>R(a+9,y+108+i*28,56,20,'#4a3a5c',4)+C(a+19,y+118+i*28,4,i%2?'#ffd23f':f)+R(a+30,y+116+i*28,28,4,'#8b7391',2)).join('')+R(a+6,y+66,62,24,'#fff4ea',5)+T(a+37,y+83,14,'#2a1838',t);
+  return R(x+84,y+196,146,16,'#1c0f28',8)+[0,1,2,3,4].map(i=>C(x+94+i*31,y+204,5,'#8b7391')).join('')+R(x+100,y+212,8,44,'#1c0f28')+R(x+206,y+212,8,44,'#1c0f28')+`<g class="ride"><g transform="translate(${x+194} ${y+148})">${R(0,0,36,48,'#fff4ea',4)}<path d="M7 12h22M7 21h22M7 30h14" stroke="#a8321f" stroke-width="3"/></g></g>`+rack(x+14,'GRC','#5fd0c5')+rack(x+226,'Test','#ff9d7a')+C(x+157,y+88,30,'#1c0f28')+C(x+157,y+88,25,'#fff4ea')+`<path d="M${x+157} ${y+70}v18l13 8" stroke="#a8321f" stroke-width="4" fill="none" stroke-linecap="round"/>`+`<path d="M${x+190} ${y+136}h-64m12 -9l-13 9l13 9" stroke="#fff4ea" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`},
+(x,y)=>desk(x,y,'Firefighter log',(a,b)=>lab(a,b+16,'TEST_USER, by FF_TEST_01')+R(a,b+23,162,66,'#dff0e4',5)+T(a+8,b+41,13,'#2a1838','Last name','start')+lab(a+8,b+61,'Old')+T(a+44,b+61,14,'#a8321f','Rao','start')+lab(a+8,b+80,'New')+T(a+44,b+80,14,'#1b6b3a','Sharma','start'))+person(x+262,y+256,guard)
+];
+let stars='';for(let i=0;i<40;i++)stars+=C((i*197)%1200,(i*83)%150,i%5?1.6:3,'#fff4ea');
+const arrow=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})">${C(0,0,21,'#1c0f28')}${C(0,0,18,'#ffd23f')}<path d="M-9 0H8M1 -7l8 7l-8 7" stroke="#2a1838" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+$('stage').innerHTML=`<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#241238"/><stop offset="1" stop-color="#6b2f5c"/></linearGradient></defs>
+${R(-400,-300,2000,1400,'url(#sky)')}${stars}${C(1100,84,38,'#fff0c9')}${C(1085,76,33,'#33183f')}
+<path d="M-400 720Q-100 620 60 710T500 660T900 700T1600 640V1100H-400Z" fill="#3a1c48"/>
+${R(-400,828,2000,300,'#1c0f28')}${R(96,150,1016,680,'#d9604f',6)}${R(1086,150,26,680,'#b8483b')}${R(80,134,1048,24,'#8e2f2b',6)}
+${R(390,66,428,68,'#fff4ea',12)}<text x="604" y="112" text-anchor="middle" font-family="Yeseva One,Georgia,serif" font-size="34" fill="#a8321f">Firefighter test lab</text>
+${R(120,176,968,282,'#3c2233')}${R(120,496,968,282,'#3c2233')}
+${rooms.map((r,i)=>{const x=X[r[0]],y=r[1];return `<g data-room="${i+1}">${R(x,y,312,H,r[2])}${R(x,y+H-10,312,10,'#5b2c23')}${lamp(x+262,y+12)}${art[i](x,y)}${R(x+14,y+10,r[3].length*8.6+20,24,'#fff4ea',6)}${T(x+24,y+27,14.5,'#2a1838',r[3],'start')}${C(x+20,y+H+24,15,'#fff4ea')}${T(x+20,y+H+31,20,'#a8321f',i+1)}${T(x+44,y+H+31,21,'#240c10',names[i],'start')}</g>`}).join('')}
+${arrow(444,300,0)}${arrow(764,300,0)}${arrow(1040,474,90)}${arrow(764,620,180)}${arrow(444,620,180)}`;
+
+const S=[
+{w:'The whole route',t:'Change a name, then find it in the log',h:'You make one small change as a firefighter. Then you check that SAP GRC recorded it. Press Next, or pick a room.',c:'',x:''},
+{w:'In the GRC system',t:'Open the launchpad',h:'Log in with your own ID. Run this transaction to see the firefighter IDs assigned to you.',c:'GRAC_EAM',x:'No launchpad there? Your company may use the decentralized setup, where it opens in the test system. Ask your SAP team for its transaction.'},
+{w:'In the GRC system',t:'Pick the ID and give a reason',h:'Find the ID for your test system and press Logon. Choose a reason code and type a short reason.',c:'Testing log capture',x:'No ID in the list? Your assignment may be missing or expired.'},
+{w:'In the test system',t:'Open user maintenance',h:'A new session opens, and you are now the firefighter ID. Run this transaction and enter your test user.',c:'SU01',x:'Not authorised? The firefighter ID needs access to change users.'},
+{w:'In the test system',t:'Change the last name',h:'Press Change, edit the last name, and save. Note the time. Then log off, so the session ends properly.',c:'',x:'Use a test user only, never a real person’s account.'},
+{w:'Between the two systems',t:'Bring the log across',h:'The log does not appear at once. A background job copies it into GRC. Wait for it, or ask your SAP team to run it.',c:'GRAC_SPM_LOG_SYNC_UPDATE',x:'Some setups also need GRAC_SPM_WORKFLOW_SYNC to send the review to the controller.'},
+{w:'In the GRC system',t:'Check the log',h:'Open the Consolidated Log Report. Look in the change log for your firefighter ID, the old name and the new name.',c:'',x:'The controller also gets the review in the Work Inbox, if workflow is switched on.'}];
+let i=0,raf=0,view=[40,30,1120];
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const box=n=>n?[X[rooms[n-1][0]]-22,rooms[n-1][1]-6,356]:[40,30,1120];
+const setView=v=>{view=v;$('stage').setAttribute('viewBox',`${v[0]} ${v[1]} ${v[2]} ${v[2]*.75}`)};
+function move(to){cancelAnimationFrame(raf);if(still.matches)return setView([...to]);const from=[...view],t0=performance.now();
+  const f=t=>{const p=Math.max(0,Math.min(1,(t-t0)/800)),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;setView(from.map((a,k)=>a+(to[k]-a)*e));if(p<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+function show(n){i=n;const s=S[n];$('w').textContent=n?`Step ${n}. ${s.w}`:s.w;$('t').textContent=s.t;$('h').textContent=s.h;$('c').textContent=s.c;$('code').hidden=!s.c;$('copy').textContent='Copy';$('x').textContent=s.x;$('x').hidden=!s.x;
+  $('stage').setAttribute('aria-label',s.t+'. '+s.h);$('back').disabled=!n;$('next').textContent=n===6?'Whole route':'Next';
+  $('pips').innerHTML=S.map((x,k)=>`<button data-go="${k}" aria-label="${k?'Step '+k+', ':''}${x.t}" ${k===n?'aria-current="step"':''}><i></i></button>`).join('');move(box(n))}
+$('next').onclick=()=>show(i===6?0:i+1);$('back').onclick=()=>show(Math.max(0,i-1));
+$('pips').onclick=e=>{const b=e.target.closest('[data-go]');if(b){show(+b.dataset.go);$('pips').children[i].focus()}};
+$('stage').onclick=e=>{const g=e.target.closest('[data-room]');if(g)show(+g.dataset.room===i?0:+g.dataset.room)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('c').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent='Select it'}};
+addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowRight'&&i<6)show(i+1);if(e.key==='ArrowLeft'&&i)show(i-1)});
+const L=['A firefighter ID is assigned to you, and today is inside its valid dates','A reason code exists for the test system','The controller is someone else, not you','You have a test user you are allowed to change','You know when the log job runs, or who can run it'];
+let done=[];try{done=JSON.parse(localStorage.getItem('ff-ready')||'[]')}catch{}
+$('list').innerHTML=L.map((t,k)=>`<li><label for="r${k}"><input type="checkbox" id="r${k}" ${done.includes(k)?'checked':''}>${t}</label></li>`).join('');
+$('list').onchange=()=>{try{localStorage.setItem('ff-ready',JSON.stringify(L.map((t,k)=>k).filter(k=>$('r'+k).checked)))}catch{}};
+show(0);
+}
+</script>
+</body>
+</html>
