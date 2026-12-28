@@ -1,8 +1,10 @@
 import { IonContent, IonFooter, IonHeader, IonPage, IonTitle, IonToolbar, useIonRouter, useIonViewDidEnter, useIonViewWillLeave } from "@ionic/react";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { LockedSheet, holderText } from "../components/Locked";
 import { Icon, type Glyph } from "../components/Icon";
 import { Filters, Hit, KIND, OUTCOME, Pill, Tile } from "../components/bits";
+import type { Approval } from "../data";
 import { countByScope, inScope, matchesApproval, matchesDecision, wordsOf, type Scope } from "../lib";
 import { useStore } from "../store";
 
@@ -14,10 +16,11 @@ const BROWSE: { label: string; icon: Glyph; tone: string }[] = [
 ];
 
 export function SearchPage() {
-  const { pending, history, recent, remember, forget } = useStore();
+  const { pending, history, recent, remember, forget, locks } = useStore();
   const router = useIonRouter();
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<Scope>("all");
+  const [locked, setLocked] = useState<Approval | null>(null);
   const field = useRef<HTMLInputElement>(null);
 
   useIonViewDidEnter(() => { if (!query) field.current?.focus({ preventScroll: true }); }, [query]);
@@ -73,13 +76,13 @@ export function SearchPage() {
               <ul className="card lines links">
                 {waiting.map((a) => (
                   <li key={a.id}>
-                    <Link to={`/approval/${a.id}`} onClick={save}>
+                    <Link to={`/approval/${a.id}`} onClick={(e) => { save(); if (locks.held[a.id]) { e.preventDefault(); setLocked(a); } }}>
                       <Tile icon={a.kind} tone={KIND[a.kind].tone} />
                       <div className="grow">
                         <p className="t-head two"><Hit text={a.title} query={query} /></p>
                         <p className="t-sub two"><Hit text={a.summary} query={query} /></p>
                         <p className="t-sub ink"><Hit text={`${a.requester.name}, ${a.requester.team}`} query={query} /></p>
-                        <div className="between gap-top">{a.flag ? <Pill tone="tone-warn" alert>{a.flag}</Pill> : <Pill>{a.chips[0]}</Pill>}<span className="value num">{a.value}</span></div>
+                        <div className="between gap-top">{locks.held[a.id] ? <Pill tone="tone-tint" icon="lock">{holderText(locks.held[a.id]!)}</Pill> : a.flag ? <Pill tone="tone-warn" alert>{a.flag}</Pill> : <Pill>{a.chips[0]}</Pill>}<span className="value num">{a.value}</span></div>
                       </div>
                     </Link>
                   </li>
@@ -111,6 +114,7 @@ export function SearchPage() {
           )}
         </div>
       </IonContent>
+      <LockedSheet item={locked} onClose={() => setLocked(null)} />
       <IonFooter className="bar find">
         <button type="button" className="navy round-64" aria-label="Close search" onClick={close}><Icon name="inbox" size={26} /></button>
         <form role="search" className="navy" onSubmit={(e) => { e.preventDefault(); save(); field.current?.blur(); }}>

@@ -2,31 +2,30 @@ import { useId, useState } from "react";
 import { rupees, type Change, type Expense, type ServiceRequest } from "../data";
 import { haptic } from "../haptics";
 import { Icon } from "./Icon";
-import { Facts, Pill, Tile } from "./bits";
+import { ReceiptSheet } from "./ReceiptSheet";
+import { Facts, Tile } from "./bits";
 
 export function ExpenseDetail({ item }: { item: Expense }) {
+  const [receipt, setReceipt] = useState<number | null>(null);
   return (
     <>
-      {item.warning && (
-        <section className="card pad">
-          <Pill tone="tone-warn" alert>{item.flag}</Pill>
-          <p className="t-head gap-top">{item.warning.title}</p>
-          <p className="t-sub">{item.warning.note}</p>
-        </section>
-      )}
       <section>
         <h2 className="sec">{item.lines.length} expenses</h2>
-        <ul className="card lines">
-          {item.lines.map((l) => (
-            <li key={l.name} className="mid">
+        <ul className="card lines links">
+          {item.lines.map((l, i) => (
+            <li key={l.name}>
+              <button type="button" aria-label={`${l.name}, ${rupees(l.amount)}, open receipt`} onClick={() => { haptic.select(); setReceipt(i); }}>
               <Tile icon={l.icon} tone="tone-expense" />
               <div className="grow"><p className="t-head">{l.name}</p><p className="t-note">{l.note}</p></div>
               <p className={l.over ? "money num over" : "money num"}>{rupees(l.amount)}</p>
+              <Icon name="chevronNext" size={16} weight={2.4} />
+              </button>
             </li>
           ))}
         </ul>
       </section>
       <Facts rows={item.facts} />
+      <ReceiptSheet lines={item.lines} at={receipt} onClose={() => setReceipt(null)} />
     </>
   );
 }
@@ -45,7 +44,6 @@ export function ChangeDetail({ item }: { item: Change }) {
       </section>
       <section className="card pad">
         <h2 className="t-head">{s.title}</h2>
-        {s.warning && <div className="gap-top"><Pill tone="tone-warn" alert>{s.warning}</Pill></div>}
         <div className={s.clash ? "timeline two-lanes" : "timeline"} aria-hidden="true">
           {s.clash && <span className="overlap" style={place(Math.max(s.from, s.clash.from), Math.min(s.to, s.clash.to))} />}
           <span className={narrow ? "slot mine narrow" : "slot mine"} style={place(s.from, s.to)}><span>This change</span></span>

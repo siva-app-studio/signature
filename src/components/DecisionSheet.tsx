@@ -1,82 +1,63 @@
-import { IonModal } from "@ionic/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Approval, Outcome } from "../data";
-import { haptic } from "../haptics";
 import { nextStep } from "../lib";
+import { useStore } from "../store";
 import { Icon } from "./Icon";
-import { OUTCOME } from "./bits";
+import { Sheet } from "./Sheet";
+import { OUTCOME, Pill } from "./bits";
 
 const NOUN = { expense: "report", change: "change", request: "request" } as const;
 
+export type SheetMode = "approve" | "back" | "done";
+
 interface Props {
   item: Approval;
-  mode: "approve" | "back" | null;
-  /** Set when another approval is waiting, so the result can offer it. */
+  mode: SheetMode | null;
+  outcome?: Outcome;
+  /** Replaces the result text after the last approval of a review. */
+  finished?: string;
+  /** Another approval is waiting, so the result can offer it. */
   hasNext: boolean;
-  onDecide: (outcome: Outcome, reason?: string) => void;
+  /** Returns true when the sheet should stay and show the result. */
+  onDecide: (outcome: Outcome, reason?: string, comment?: string) => boolean;
   onClose: () => void;
   onNext: () => void;
   onInbox: () => void;
 }
 
-export function DecisionSheet({ item, mode, hasNext, onDecide, onClose, onNext, onInbox }: Props) {
-  const modal = useRef<HTMLIonModalElement>(null);
-  const [view, setView] = useState<"approve" | "back">("approve");
-  const [done, setDone] = useState<Outcome | null>(null);
+export function DecisionSheet({ item, mode, outcome, finished, hasNext, onDecide, onClose, onNext, onInbox }: Props) {
+  const { verify, face } = useStore();
+  const [view, setView] = useState<SheetMode>("approve");
   const [reason, setReason] = useState(item.reasons[0]);
-  const [checking, setChecking] = useState(false);
-  const after = useRef<() => void>(undefined);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [comment, setComment] = useState("");
   const who = item.requester.first;
+  const failed = item.checks.filter((c) => !c.ok);
 
   useEffect(() => {
     if (!mode) return;
     setView(mode);
-    setDone(null);
-    setReason(item.reasons[0]);
-    setChecking(false);
+    if (mode !== "done") { setReason(item.reasons[0]); setComment(""); }
   }, [mode, item]);
-  useEffect(() => () => clearTimeout(timer.current), []);
 
-  function decide(outcome: Outcome) {
-    if (outcome === "approved") haptic.success();
-    else haptic.warning();
-    onDecide(outcome, outcome === "approved" ? undefined : reason);
-    setDone(outcome);
+  function decide(o: Outcome, leave: (then?: () => void) => void) {
+    if (onDecide(o, o === "approved" ? undefined : reason, comment)) setView("done");
+    else leave();
   }
-
-  function faceId() {
-    if (checking) return;
-    setChecking(true);
-    // Stands in for the system Face ID prompt. A real build calls a biometric plugin here.
-    timer.current = setTimeout(() => { setChecking(false); decide("approved"); }, 1000);
-  }
-  // The sheet leaves first, then the screen moves.
-  function leave(then: () => void) { after.current = then; void modal.current?.dismiss(); }
 
   return (
-    <IonModal
-      ref={modal}
-      isOpen={!!mode}
-      breakpoints={[0, 1]}
-      initialBreakpoint={1}
-      handle
-      className="sheet"
-      onWillDismiss={() => clearTimeout(timer.current)}
-      onDidDismiss={() => { onClose(); after.current?.(); after.current = undefined; }}
-    >
-      <div className="sheet-in">
-        {done ? (
+    <Sheet open={!!mode} onClosed={onClose} closeButton={view !== "done"}>
+      {(leave) =>
+        view === "done" && outcome ? (
           <>
             <div className="result" role="status">
-              <span className="result-mark"><Icon name={done} size={40} weight={2.4} className="draw" /></span>
-              <h2>{OUTCOME[done].label}</h2>
+              <span className="result-mark"><Icon name={finished ? "approved" : outcome} size={40} weight={2.4} className="draw" /></span>
+              <h2>{finished ? "Review finished" : OUTCOME[outcome].label}</h2>
               <p>
-                {done === "approved" ? `${item.what}. ${nextStep(item)} has it now.` : done === "back" ? `${who} has been told what to fix.` : `${who} has been told. This request is closed.`}
+                {finished ?? (outcome === "approved" ? `${item.what}. ${nextStep(item)} has it now.` : outcome === "back" ? `${who} has been told what to fix.` : `${who} has been told. This request is closed.`)}
               </p>
             </div>
-            {hasNext ? <button type="button" className="btn tinted" onClick={() => leave(onNext)}>Review next</button> : null}
-            <button type="button" className="btn plain" onClick={() => leave(onInbox)}>Back to inbox</button>
+            {hasNext && !finished && <button type="button" className="btn tinted" onClick={() => leave(onNext)}>Review next</button>}
+            <button type="button" className={finished ? "btn tinted" : "btn plain"} onClick={() => leave(onInbox)}>Back to inbox</button>
           </>
         ) : (
           <>
@@ -84,11 +65,11 @@ export function DecisionSheet({ item, mode, hasNext, onDecide, onClose, onNext, 
               <h2>{view === "back" ? `Send back to ${who}` : `Approve this ${NOUN[item.kind]}?`}</h2>
               <p>{view === "back" ? `${who} can fix it and submit again.` : `${item.what}. Next step: ${nextStep(item)}.`}</p>
             </header>
-            <button type="button" className="round-btn sheet-close" aria-label="Close" onClick={() => leave(() => undefined)}><Icon name="close" size={20} weight={2.4} /></button>
+            {view === "approve" && failed.map((c) => <div key={c.text} className="card pad"><Pill tone="tone-warn" alert>{item.flag}</Pill><p className="t-body gap-top">{c.text}</p></div>)}
             {view === "back" && (
               <div className="card reasons" role="radiogroup" aria-label="Reason">
                 {item.reasons.map((r) => (
-                  <button key={r} type="button" role="radio" aria-checked={r === reason} onClick={() => { haptic.select(); setReason(r); }}>
+                  <button key={r} type="button" role="radio" aria-checked={r === reason} onClick={() => setReason(r)}>
                     <span>{r}</span>{r === reason && <Icon name="approved" size={22} weight={2.8} className="pop" />}
                   </button>
                 ))}
@@ -96,21 +77,21 @@ export function DecisionSheet({ item, mode, hasNext, onDecide, onClose, onNext, 
             )}
             <label className="field">
               <span>{view === "back" ? `Message to ${who}` : "Comment (optional)"}</span>
-              <textarea rows={2} placeholder={view === "back" ? "Say what needs to change" : `Visible to ${who} and later approvers`} />
+              <textarea rows={2} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={view === "back" ? "Say what needs to change" : `Visible to ${who} and later approvers`} />
             </label>
             {view === "back" ? (
               <div>
-                <button type="button" className="btn tinted" onClick={() => decide("back")}>Send back</button>
-                <button type="button" className="btn danger" onClick={() => decide("rejected")}>Reject instead</button>
+                <button type="button" className="btn tinted" onClick={() => decide("back", leave)}>Send back</button>
+                <button type="button" className="btn danger" onClick={() => decide("rejected", leave)}>Reject instead</button>
               </div>
             ) : (
-              <button type="button" className="btn tinted" aria-busy={checking} onClick={faceId}>
-                <Icon name="face" size={24} weight={1.8} className={checking ? "scan" : ""} />{checking ? "Checking Face ID" : "Approve with Face ID"}
+              <button type="button" className="btn tinted" aria-busy={face !== "idle"} onClick={async () => { if (await verify(!!item.flag)) decide("approved", leave); }}>
+                <Icon name="face" size={24} weight={1.8} />Approve with Face ID
               </button>
             )}
           </>
-        )}
-      </div>
-    </IonModal>
+        )
+      }
+    </Sheet>
   );
 }

@@ -11,11 +11,13 @@ Movement follows the finger and settles with a spring. Haptics confirm a decisio
 | Previous or next | Content moves up or down, buttons hold still | `transitions.ts` | None |
 | Switch tab | Capsule slides, icon bounces, the screen swaps at once | `motion.css` | Light |
 | Open search | The round button widens into the field | `motion.css` | Light |
-| Swipe a row | Follows the finger, a full swipe approves | `ion-item-sliding` | Medium |
+| Swipe a row | Follows the finger, a full swipe approves | `ion-item-sliding` | Success, after Face ID |
 | Open a sheet | Springs up, drag down to close | `ion-modal` with breakpoints | None |
-| Approve | Face ID pulses, then the tick draws | `DecisionSheet.tsx` | Success |
+| Face ID | A capsule grows from the top edge, then shows a tick | `FaceId.tsx` | None |
+| Approve | The tick draws, or the next approval slides up in a review | `DecisionSheet.tsx`, `transitions.ts` | Success |
+| Tap a locked row | The lock sheet springs up | `Locked.tsx` | Warning |
 | Send back or reject | The result icon pops in | `DecisionSheet.tsx` | Warning |
-| Clear a row | The row collapses, then the toast rises | `motion.css` | Medium |
+| Clear a row | The row collapses, then the toast rises | `motion.css` | Success |
 
 | Token | Value | Used for |
 | --- | --- | --- |

@@ -8,31 +8,36 @@
 
 `Ionic React 9` · `Capacitor` · `TypeScript` · `Light and dark`
 
-<img src="docs/screens/demo.gif" width="300" alt="Demo: launch, pull to refresh, open an approval, move to the next one, approve it, then search">
+<img src="docs/screens/demo.gif" width="300" alt="Demo: launch, approve four ready items together, try to open one that Rohan has open, then review the rest one by one">
 
 </div>
 
 > This is a UI and UX project. All names, amounts and ticket numbers are made up, and nothing connects to Concur or ServiceNow yet.
 
-## Three kinds of approval
+## Fast by design
 
-| Expense report | Change request | Service request |
+| Approve the easy ones together | See why one needs a look | One person at a time |
 | :---: | :---: | :---: |
-| <img src="docs/screens/expense.png" width="240" alt="Expense report with one item over the limit"> | <img src="docs/screens/change.png" width="240" alt="Change request with risk level and a schedule clash"> | <img src="docs/screens/request.png" width="240" alt="Service request for a laptop kit"> |
-| Concur. Over-limit items come first. | ServiceNow. Risk, schedule clashes and plans. | ServiceNow. Who it is for, items and dates. |
+| <img src="docs/screens/batch.png" width="240" alt="Sheet listing four ready approvals with one Approve button"> | <img src="docs/screens/expense.png" width="240" alt="Expense report in a review, with the failed check at the top"> | <img src="docs/screens/locked.png" width="240" alt="Message saying Rohan has this approval open"> |
+| They passed every check. Leave any out. | Failed checks come first. Then the next one slides in. | While one person has it open, nobody else can open the details. |
 
-## The approval flow
+| Look at the receipt | Ask without sending back | Review finished |
+| :---: | :---: | :---: |
+| <img src="docs/screens/receipt.png" width="240" alt="Restaurant receipt with the total and cost for each person"> | <img src="docs/screens/ask.png" width="240" alt="Quick questions to send to Priya"> | <img src="docs/screens/finished.png" width="240" alt="Review finished, with the time it took"> |
 
-| Inbox | Approve | Done | Send back |
+All eight sample approvals take 12 taps, down from 25. [docs/fast-approvals.md](docs/fast-approvals.md) has the research, the lock rules and what to add next.
+
+**Try the lock:** open `http://localhost:5177` and `http://localhost:5177/?as=Hana%20Kim` in two windows, then open the same approval in both.
+
+## Every screen
+
+| Inbox | Change request | Service request | Approve |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screens/inbox.png" width="190" alt="Inbox with filters and two approvals due today"> | <img src="docs/screens/approve.png" width="190" alt="Approve sheet with Face ID button"> | <img src="docs/screens/approved.png" width="190" alt="Approved, with Review next"> | <img src="docs/screens/send-back.png" width="190" alt="Send back sheet with a list of reasons"> |
+| <img src="docs/screens/inbox.png" width="190" alt="Inbox split into ready and needs a look"> | <img src="docs/screens/change.png" width="190" alt="Change request with risk level and a schedule clash"> | <img src="docs/screens/request.png" width="190" alt="Service request for a laptop kit"> | <img src="docs/screens/approve.png" width="190" alt="Approve sheet that repeats the failed check"> |
 
-## Faster ways through the list
-
-| Swipe a row | Select several | Search |
-| :---: | :---: | :---: |
-| <img src="docs/screens/swipe.png" width="240" alt="A row swiped open to show Send back and Approve"> | <img src="docs/screens/select.png" width="240" alt="Two approvals selected, with an Approve 2 button"> | <img src="docs/screens/results.png" width="240" alt="Search results for team, with matches highlighted"> |
-| A full swipe approves. | Items with a warning must be opened first. | Finds waiting and decided items. |
+| Send back | Swipe a row | Select several | Search |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screens/send-back.png" width="190" alt="Send back sheet with a list of reasons"> | <img src="docs/screens/swipe.png" width="190" alt="A row swiped open to show Send back and Approve"> | <img src="docs/screens/select.png" width="190" alt="Two approvals selected, with an Approve 2 button"> | <img src="docs/screens/results.png" width="190" alt="Search results for team, with matches highlighted"> |
 
 <details>
 <summary><b>More screens</b>: launch, activity, delegate, search home</summary>
@@ -45,9 +50,9 @@
 
 ## Dark theme
 
-| Inbox | Expense | Change | Approve |
+| Inbox | Review | Approve together | One person at a time |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screens/inbox-dark.png" width="190" alt="Inbox in dark theme"> | <img src="docs/screens/expense-dark.png" width="190" alt="Expense report in dark theme"> | <img src="docs/screens/change-dark.png" width="190" alt="Change request in dark theme"> | <img src="docs/screens/approve-dark.png" width="190" alt="Approve sheet in dark theme"> |
+| <img src="docs/screens/inbox-dark.png" width="190" alt="Inbox in dark theme"> | <img src="docs/screens/expense-dark.png" width="190" alt="Expense report in dark theme"> | <img src="docs/screens/batch-dark.png" width="190" alt="Approve together in dark theme"> | <img src="docs/screens/locked-dark.png" width="190" alt="Locked approval in dark theme"> |
 
 ## Colours
 
@@ -74,7 +79,7 @@ In a desktop browser, open the device toolbar and pick an iPhone.
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Vitest, 13 tests |
+| `npm test` | Vitest, 22 tests |
 | `npm run build` | Typecheck, then a production build in `dist/` |
 | `npm run ios` | Build and open the Xcode project (needs a Mac with Xcode) |
 
@@ -88,6 +93,7 @@ In a desktop browser, open the device toolbar and pick an iPhone.
 | `src/app.css`, `src/motion.css` | Layout, glass and movement |
 | `src/data.ts` | Sample data and its types |
 | `src/lib.ts` | Filters, search and what comes next. Covered by tests |
+| `src/locks.ts` | One person at a time: who holds what, and when it is released |
 | `src/store.tsx` | App state. Replace its insides with real API calls |
 | `ios/` | Xcode project |
 | `design/` | Source files of the design canvas. They open in Claude Design, not in a browser |
@@ -97,6 +103,8 @@ In a desktop browser, open the device toolbar and pick an iPhone.
 ## Before a real release
 
 - **Brand**: colours were read from the public iff.com site, not IFF's official guidelines. The leaf and tick is a placeholder for the official logo.
-- **Face ID**: the button simulates it with a one-second wait.
-- **Comments**: text typed in the decision sheet is not stored.
+- **Face ID**: simulated. One check covers ready approvals for 5 minutes, and a flagged one always asks again. Agree this with your security team.
+- **The lock**: kept in the browser. A server has to own it, and has to refuse decisions from anyone who does not hold the approval.
+- **Checks, questions and reminders**: sample data and in-memory state. Nothing is sent, and reminders do not go off.
+- **Undo**: a real build should wait for the 5 seconds to pass before it tells Concur or ServiceNow.
 - **Bundle ID**: `com.sivaappstudio.signature` is a placeholder.

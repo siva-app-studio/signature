@@ -23,10 +23,11 @@ export function Tile({ icon, tone = "", round }: { icon: Glyph; tone?: string; r
   );
 }
 
-export function Pill({ children, tone = "tone-quiet", alert }: { children: ReactNode; tone?: string; alert?: boolean }) {
+export function Pill({ children, tone = "tone-quiet", alert, icon }: { children: ReactNode; tone?: string; alert?: boolean; icon?: Glyph }) {
   return (
     <span className={`pill num ${tone}`}>
       {alert && <Icon name="alert" size={14} weight={2.8} />}
+      {icon && <Icon name={icon} size={14} weight={2.4} />}
       {children}
     </span>
   );

@@ -8,8 +8,6 @@ export const haptic = {
   select: () => quiet(Haptics.impact({ style: ImpactStyle.Light })),
   /** Pull to refresh has passed the point where it will load. */
   light: () => quiet(Haptics.impact({ style: ImpactStyle.Light })),
-  /** A row was swiped far enough to approve. */
-  medium: () => quiet(Haptics.impact({ style: ImpactStyle.Medium })),
   success: () => quiet(Haptics.notification({ type: NotificationType.Success })),
   warning: () => quiet(Haptics.notification({ type: NotificationType.Warning })),
 };

@@ -21,7 +21,7 @@ export function ActivityPage() {
                 {items.map((d) => (
                   <li key={d.id}>
                     <Tile icon={d.outcome} tone={OUTCOME[d.outcome].tone} round />
-                    <div className="grow"><p className="t-head">{d.title}</p><p className="t-sub">{d.note}</p></div>
+                    <div className="grow"><p className="t-head">{d.title}</p><p className="t-sub">{d.note}</p>{d.comment && <p className="t-note">You wrote: {d.comment}</p>}</div>
                     <p className="t-sub num">{d.time}</p>
                   </li>
                 ))}

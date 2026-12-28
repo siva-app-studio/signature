@@ -24,6 +24,12 @@ ion-tab-button.tab-selected svg { animation: bounce 0.5s ease-out; }
 .pop, .result-mark, .pick[aria-pressed="true"] .check { animation: pop 0.5s var(--spring); } @keyframes pop { from { transform: scale(0.4); } }
 .draw path { stroke-dasharray: 60; animation: draw 0.7s 0.12s ease-out backwards; } @keyframes draw { from { stroke-dashoffset: 60; } }
 
+/* Face ID grows out of the top edge */
+.face-in { animation: face 0.4s var(--spring); transform-origin: 50% 0; } @keyframes face { from { transform: scale(0.5, 0.3); opacity: 0; } }
+.batch-btn { transition: transform 0.45s var(--spring); } .batch-btn:active { transform: scale(0.95); }
+.progress-bar i { transition: width 0.35s var(--push), background-color 0.35s; }
+.receipt { animation: receipt 0.35s var(--push); } @keyframes receipt { from { transform: translateX(24px); opacity: 0; } }
+
 /* App mark */
 .mark { display: block; overflow: visible; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
 .mark path { stroke-dasharray: 1.001; stroke-dashoffset: 0; }
