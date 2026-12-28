@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Git worktree kitchens</title>
+<meta name="description" content="An illustrated explainer for git worktree. Three kitchens above one shared recipe library stand for three Jira ticket folders. Walk between them, run npm install and npm run dev, and see which folder and port each one uses. Type your own ticket names to get the commands to copy.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Yeseva+One&display=swap">
+<style>
+:root{color-scheme:light;--ground:#ffcb45;--ink:#2b1a12;--red:#c93a28;--deep:#123f45;--paper:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--ground);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:auto;padding-block:clamp(16px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,44px);margin-bottom:16px}
+p{margin:0}
+button,input{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink)}
+button{background:var(--paper);border:2px solid var(--ink);border-radius:26px;min-height:48px;padding:0 20px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #0b5f9c;outline-offset:3px}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.act{background:var(--red);border-color:var(--red);color:#fff}
+.play{display:grid;gap:20px clamp(22px,3vw,40px);align-items:center}
+.stage{display:block;width:100%;aspect-ratio:4/3;border-radius:22px;background:#9ed8dc}
+.stage [data-k]{cursor:pointer}
+.say{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.term{background:#1f1512;color:#fff3df;border-radius:16px;padding:14px 18px;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap;min-height:128px}
+.term b{color:#ffcb45}
+.tell{font-size:20px;line-height:1.4;min-height:84px}
+.cmd{background:var(--deep);color:#fffaf0}
+.cmd h2{font-size:clamp(26px,3.2vw,38px);margin-bottom:18px}
+.names{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:22px}
+.names label{flex:1 1 150px;font-weight:600}
+.names input{display:block;width:100%;height:48px;margin-top:4px;border:0;border-radius:12px;padding:0 14px;background:#fffaf0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:24px 30px}
+.steps h3{margin:0 0 8px;font-size:19px}
+.steps pre{margin:0 0 10px;background:#0a2a2f;border-radius:14px;padding:14px 16px;font:14px/1.7 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+.steps button{border-color:#fffaf0;background:none;color:#fffaf0;min-height:44px}
+.steps p{margin-top:10px}
+@media(min-width:900px){.play{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.steam{animation:s 2s ease-in-out infinite alternate}#you{transition:transform .5s cubic-bezier(.3,1.2,.5,1)}}
+@keyframes s{to{transform:translateY(-9px);opacity:.4}}
+</style>
+</head>
+<body>
+<main>
+<div class="wrap">
+<h1>Three tickets, three kitchens, one recipe library</h1>
+<div class="play">
+<svg class="stage" id="stage" viewBox="40 30 1120 840" role="img" aria-label="Three kitchens above one shared library"></svg>
+<div class="say">
+<div class="row" id="go" role="group" aria-label="Choose a folder"></div>
+<p class="tell" id="tell" aria-live="polite"></p>
+<div class="term" id="term"></div>
+<div class="row"><button class="act" id="install">npm install</button><button class="act" id="run">npm run dev</button><button id="stop">Stop</button></div>
+</div>
+</div>
+</div>
+<section class="cmd"><div class="wrap">
+<h2>Use your own Jira names</h2>
+<div class="names" id="names"></div>
+<div class="steps" id="steps"></div>
+</div></section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const R=(x,y,w,h,f,r=0,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const T=(x,y,s,f,t,a='middle')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="${a}" font-family="Figtree,sans-serif" font-weight="700">${t}</text>`;
+const X=[128,448,768],TOP=196,H=300,COL=['#c93a28','#0f7c84','#8a3d7c'],WALL=['#ffe3bd','#d3eeee','#f3d9ea'],BASE=5177;
+let names=['SIG-101','SIG-102','SIG-103'];
+try{const n=JSON.parse(localStorage.getItem('wt-names')||'0');if(Array.isArray(n)&&n.length===3)names=n.map(String)}catch{}
+let at=1,k=[{inst:1,port:BASE},{inst:0,port:0},{inst:0,port:0}],note='',out='';
+const chef=`<g><ellipse cx="0" cy="1" rx="34" ry="6" opacity=".2"/>${R(-18,-52,16,50,'#23364f',5)}${R(2,-52,16,50,'#23364f',5)}${R(-22,-9,21,10,'#2b1a12',4)}${R(1,-9,21,10,'#2b1a12',4)}
+<path d="M-20 -92Q-42 -78 -34 -56" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round"/>${C(-34,-54,7.5,'#b9784e')}
+<path d="M-25 -84Q-25 -106 0 -106T25 -84L23 -44H-23Z" fill="#fff"/><path d="M7 -105Q25 -104 25 -84L23 -44H9Z" fill="#d9cfc0"/>${C(-2,-84,2.6,'#c93a28')}${C(-2,-68,2.6,'#c93a28')}
+${R(-6,-115,12,14,'#b9784e',4)}${C(0,-131,20,'#b9784e')}<path d="M-20 -132Q-20 -146 0 -146T20 -132Q12 -140 0 -140T-20 -132Z" fill="#1c0f0a"/>
+<path d="M-19 -146Q-34 -158 -20 -171Q-12 -184 0 -176Q14 -185 21 -171Q34 -158 19 -146Z" fill="#fff"/><path d="M8 -178Q20 -182 21 -171Q34 -158 19 -146H10Z" fill="#d9cfc0"/>${R(-20,-150,40,9,'#fff',3)}
+${C(-7,-129,2.5,'#1c0f0a')}${C(7,-129,2.5,'#1c0f0a')}<path d="M-7 -121Q0 -114 7 -121" fill="none" stroke="#1c0f0a" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M20 -92Q40 -84 44 -104" stroke="#d9cfc0" stroke-width="14" fill="none" stroke-linecap="round"/>${C(45,-107,7.5,'#b9784e')}<path d="M46 -108L56 -146" stroke="#8a5a34" stroke-width="6" stroke-linecap="round"/><ellipse cx="58" cy="-152" rx="9" ry="12" fill="#8a5a34"/></g>`;
+const jars=(x,y,full)=>[0,1].map(r=>R(x,y+r*50+38,96,8,'#8a5a34',2)+[0,1,2].map(c=>full?R(x+6+c*31,y+r*50+10,24,28,['#c93a28','#f0a92e','#0f7c84','#8a3d7c','#e2794f','#4f7d3c'][r*3+c],5)+R(x+8+c*31,y+r*50+4,20,8,'#2b1a12',3):'').join('')).join('');
+const kitchen=i=>{const x=X[i],y=TOP,s=k[i],live=!!s.port;return `<g data-k="${i}">${R(x,y,312,H,WALL[i])}
+${[0,1,2,3,4,5].map(c=>R(x+c*52+1,y+150,50,36,'#fff',2,'opacity=".55"')).join('')}
+${T(x+66,y+30,15,'#2b1a12','node_modules')}${jars(x+18,y+36,s.inst)}${s.inst?'':T(x+66,y+62,17,'#a02c1d','empty')}
+${R(x+206,y+20,92,98,'#2b1a12',8)}${R(x+213,y+27,78,84,live?'#fff3b0':'#5d4a40',4)}${live?C(x+252,y+60,14,'#f0a92e')+`<path d="M${x+230} ${y+111}q22 -46 44 0z" fill="${COL[i]}"/>`:`<path d="M${x+213} ${y+44}h78M${x+213} ${y+61}h78M${x+213} ${y+78}h78M${x+213} ${y+95}h78" stroke="#8b7264" stroke-width="5"/>`}
+${R(x+206,y+122,92,26,live?'#2b1a12':'#cdbfae',6)}${T(x+252,y+140,15,live?'#ffcb45':'#5d4a40',live?'port '+s.port:'closed')}
+${R(x+186,y+212,116,78,'#5b6b75',6)}${R(x+180,y+202,128,14,'#2b1a12',4)}${R(x+198,y+228,92,46,'#2b3a42',6)}${live?`<path d="M${x+222} ${y+268}q8 -26 14 -12q8 -24 16 0q8 -12 12 12z" fill="#f0a92e"/>`:''}
+${R(x+208,y+170,72,34,COL[i],7)}${R(x+202,y+165,84,9,'#2b1a12',4)}${live?`<path class="steam" d="M${x+194} ${y+196}q-8 -10 0 -19t0 -16M${x+176} ${y+190}q-8 -10 0 -19t0 -16" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`:''}
+${R(x,y+H-10,312,10,'#8a5a34')}
+<path d="M${x-4} ${y-44}H${x+316}V${y-8}${[0,1,2,3,4,5,6,7].map(c=>`q-20 24 -40 0`).join('')}Z" fill="${COL[i]}"/>${[0,1,2,3].map(c=>`<path d="M${x+36+c*80} ${y-44}h40v36q-20 24 -40 0z" fill="#fffaf0"/>`).join('')}
+${R(x+66,y-84,180,46,i===at?'#2b1a12':'#fffaf0',10)}${T(x+156,y-53,names[i].length>11?18:25,i===at?'#ffcb45':'#2b1a12',esc(names[i]))}</g>`};
+const books=[...Array(34)].map((_,i)=>R(150+i*27,652-(i*7%3)*8,21,58+(i*7%3)*8,['#c93a28','#f0a92e','#fffaf0','#8a3d7c','#e2794f'][i*3%5],3)).join('');
+function draw(){
+  const b=$('stage'),small=b.clientWidth<560&&b.clientWidth>0;
+  b.setAttribute('viewBox',small?`${X[at]-34} 96 380 285`:'40 30 1120 840');
+  if(small)b.setAttribute('viewBox',`${X[at]-44} 100 544 408`.replace(/^(-?\d+)/,m=>Math.min(+m,640)));
+  b.innerHTML=`${R(-400,-300,2000,1400,'#9ed8dc')}${C(1070,92,44,'#fff3b0')}<path d="M170 92q10 -34 44 -26q20 -30 52 -6q34 -4 34 32zM820 70q8 -24 32 -18q16 -22 38 -4q26 -2 26 22z" fill="#fff" opacity=".8"/>
+  ${R(-400,516,2000,600,'#7d4a2c')}${R(-400,508,2000,14,'#4f7d3c')}
+  ${R(108,150,992,362,'#fffaf0',6)}${R(1080,150,20,362,'#dccfb9')}${[0,1,2].map(kitchen).join('')}
+  ${[0,1,2].map(i=>R(X[i]+32,502,48,106,'#2b1a12')+[0,1,2,3,4].map(r=>R(X[i]+38,512+r*20,36,6,'#f0a92e',2)).join('')).join('')}
+  ${R(108,570,992,250,'#123f45',10)}${[0,1,2].map(i=>R(X[i]+32,570,48,34,'#2b1a12')+R(X[i]+38,574,36,6,'#f0a92e',2)+R(X[i]+38,592,36,6,'#f0a92e',2)).join('')}
+  ${R(134,710,940,12,'#8a5a34',3)}${books}
+  ${R(344,734,520,66,'#fffaf0',12)}${T(604,762,24,'#123f45','signature folder, main branch')}${T(604,788,19,'#a02c1d','One shared history: the .git library')}
+  <g id="you" transform="translate(${X[at]+146} ${TOP+H-10})">${chef}</g>`;
+  $('go').innerHTML=names.map((n,i)=>`<button data-k="${i}" aria-pressed="${i===at}">${esc(n)}</button>`).join('');
+  const s=k[at],n=esc(names[at]);
+  $('tell').textContent=note||(s.port?`${names[at]} is running on port ${s.port}. The other kitchens carry on by themselves.`:s.inst?`${names[at]} is stocked. Now you can run it.`:`You are standing in ${names[at]}. Its shelf is empty, because each folder needs its own npm install.`);
+  $('term').innerHTML=`<b>${n} $</b> ${out||'_'}`;
+  $('install').disabled=false;$('stop').hidden=!s.port;
+  $('stage').setAttribute('aria-label','Three kitchens above one shared library. '+k.map((q,i)=>`${names[i]}: ${q.inst?'installed':'not installed'}, ${q.port?'running on port '+q.port:'not running'}`).join('. '));
+}
+const walk=i=>{at=i;note='';out='';draw()};
+$('go').onclick=e=>{const b=e.target.closest('[data-k]');if(b){walk(+b.dataset.k);$('go').children[at].focus()}};
+$('stage').onclick=e=>{const g=e.target.closest('[data-k]');if(g)walk(+g.dataset.k)};
+$('install').onclick=()=>{const was=k[at].inst;k[at].inst=1;note=was?`${names[at]} was already stocked. Nothing changed in the others.`:`Only ${names[at]} got its packages. In your Signature app, that is about 255 MB for each folder.`;out='npm install\npackages installed in this folder';draw()};
+$('run').onclick=()=>{const s=k[at];if(!s.inst){note=`${names[at]} has no packages yet. Run npm install here first.`;out='npm run dev\nvite: not found';return draw()}
+  if(s.port){note=`${names[at]} is already open on port ${s.port}.`;return draw()}
+  const used=k.map(q=>q.port);let p=BASE;const lines=[];while(used.includes(p)){lines.push(`Port ${p} is in use, trying another one...`);p++}s.port=p;
+  note=p===BASE?`${names[at]} opened on ${p}, the usual port.`:`Port ${BASE} was taken, so ${names[at]} opened on ${p}. Read the address in the terminal, so you test the right ticket.`;
+  out=['npm run dev',...lines,`Local: http://localhost:${p}/`].join('\n');draw()};
+$('stop').onclick=()=>{k[at].port=0;note=`${names[at]} is closed, and its port is free again.`;out='Ctrl+C';draw()};
+$('names').innerHTML=names.map((n,i)=>`<label for="n${i}">Ticket ${i+1}<input id="n${i}" value="${esc(n)}" maxlength="24" autocomplete="off" spellcheck="false"></label>`).join('');
+const safe=n=>n.trim().replace(/[^\w.-]+/g,'-').replace(/^[-.]+|[-.]+$/g,'')||'TICKET';
+let cmds=[];
+function steps(){const n=names.map(safe);cmds=[
+ ['Start: one folder for each ticket',['cd signature',...n.map(x=>`git worktree add ../${x} -b ${x} main`)],'Run this inside your signature folder. A branch can be open in only one folder at a time.'],
+ ['Work: in the folder of that ticket',[`cd ../${n[0]}`,'npm install','npm run dev'],'Do the same in the other folders. Commit in each folder as usual.'],
+ ['Finish: when the ticket is done',['cd ../signature',`git worktree remove ../${n[0]}`],'Git refuses if you have unsaved changes there. The branch and its commits stay.']];
+ $('steps').innerHTML=cmds.map((c,i)=>`<div><h3>${c[0]}</h3><pre>${esc(c[1].join('\n'))}</pre><button data-c="${i}">Copy</button><p>${c[2]}</p></div>`).join('')}
+$('names').oninput=e=>{names[+e.target.id.slice(1)]=e.target.value.trim()||`Ticket ${+e.target.id.slice(1)+1}`;try{localStorage.setItem('wt-names',JSON.stringify(names))}catch{}steps();draw()};
+$('steps').onclick=async e=>{const b=e.target.closest('[data-c]');if(!b)return;try{await navigator.clipboard.writeText(cmds[b.dataset.c][1].join('\n'));b.textContent='Copied'}catch{b.textContent='Select the text to copy'}setTimeout(()=>b.textContent='Copy',1800)};
+steps();draw();let w=0;const ro=new ResizeObserver(()=>{const n=$('stage').clientWidth<560;if(n!==w){w=n;draw()}});ro.observe($('stage'));
+}
+</script>
+</body>
+</html>
